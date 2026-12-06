@@ -37,7 +37,7 @@ Modul desain grafis menyusun prompt untuk digunakan di ChatGPT, tidak membuat ga
 ## Google Drive pribadi
 
 1. Di Google Cloud Console, aktifkan **Google Drive API** dan buat **OAuth Client ID** untuk aplikasi web.
-2. Tambahkan origin `https://kaleidoscopic-dodol-a65738.netlify.app` sebagai Authorized JavaScript origin pada OAuth client.
+2. Tambahkan origin `https://aquamarine-starship-a2b19b.netlify.app` sebagai Authorized JavaScript origin pada OAuth client.
 3. Masuk AURA DIGITAL → ikon pengaturan, masukkan OAuth Client ID, tekan **Simpan Client ID**, lalu **Hubungkan Google Drive**.
 4. Buka dokumen yang ingin disimpan dan pilih **Simpan TXT ke Drive**. Aplikasi hanya meminta scope `drive.file`; token akses berada di memori sesi browser.
 5. Jika domain resmi `aura.hifai.pro` mulai dipakai, tambahkan domain tersebut sebagai origin OAuth juga.
@@ -74,4 +74,4 @@ Publikasikan folder ini sebagai situs statis atau hubungkan folder/repository ke
 - Setiap dokumen dan anggota memiliki pemilik `user_id`. Akses organisasi memakai keanggotaan database.
 - Kunci publishable bukan kunci rahasia, tetapi tetap jangan menaruh `service_role` atau kredensial OAuth di kode browser.
 - Sebelum penggunaan komersial, lengkapi kebijakan privasi, penghapusan akun/data, verifikasi email, prosedur pemulihan akun, audit RLS, dan uji registrasi/login serta akses antar-akun.
-- Integrasi Drive harus memakai alur OAuth dengan token yang dijaga; fitur itu belum aktif pada MVP ini.
+- Google Drive dapat digunakan setelah pemilik menyiapkan OAuth Client ID dan mengizinkan origin Netlify yang benar. Token akses hanya disimpan di memori sesi browser.
