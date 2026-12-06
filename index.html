@@ -8,11 +8,20 @@
     <title>AURA DIGITAL — Ruang Kerja</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <link rel="stylesheet" href="./styles.css" />
+    <style>
+      .boot-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#10231f,#1d493d);color:#f4f7f5;font:500 15px Arial,sans-serif}
+      .boot-inner{text-align:center}
+      .boot-mark{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 16px;border-radius:16px;background:#c8ad69;color:#183a31;font:bold 27px Georgia,serif}
+      .boot-name{font-size:16px;font-weight:700;letter-spacing:.14em}
+      .boot-spinner{width:24px;height:24px;margin:26px auto 12px;border:2px solid #ffffff45;border-top-color:#e0c982;border-radius:50%;animation:boot-spin .8s linear infinite}
+      .boot-message{color:#e5ebe7}
+      @keyframes boot-spin{to{transform:rotate(360deg)}}
+    </style>
   </head>
   <body>
-    <div id="app" aria-live="polite"><div style="min-height:100vh;display:grid;place-items:center;padding:24px;color:#183a31;font:600 16px Arial,sans-serif">Menyiapkan ruang kerja AURA DIGITAL…</div></div>
+    <div id="app" aria-live="polite"><div class="boot-screen" role="status"><div class="boot-inner"><div class="boot-mark">A</div><div class="boot-name">AURA DIGITAL</div><div class="boot-spinner" aria-hidden="true"></div><div class="boot-message">Menyiapkan ruang kerja…</div></div></div></div>
     <div id="toast-region" class="toast-region" aria-live="polite"></div>
     <script type="module" src="./app.js"></script>
   </body>
