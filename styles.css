@@ -62,3 +62,23 @@
 @media print{
  .letter-paper{box-shadow:none}
 }
+
+/* Clear hierarchy for letter fields, instructions, and status */
+.letter-form-section{border:1px solid #cbd6ce;background:#fff;box-shadow:0 2px 8px rgba(24,47,39,.035)}
+.letter-form-section h3{font-size:15px;color:#173b32;margin-bottom:14px}
+.page-setup-section{border:2px solid #c5a76b;background:#fffdf8}
+.letter-instruction{margin:0 0 14px;padding:11px 13px;border-left:4px solid #b39453;border-radius:6px;background:#f5f0e3;color:#39483e;font-size:13px;font-weight:600;line-height:1.55}
+.letter-form .field-label{font-size:14px;color:#20372c;font-weight:800;margin-bottom:8px}
+.letter-form input:not([type="file"]),.letter-form select,.letter-form textarea{min-height:46px;border:1.5px solid #a9b8ad;border-radius:9px;background:#fff;color:#172a20;font-size:14px;padding:12px 13px;box-shadow:inset 0 1px 2px rgba(20,37,31,.035)}
+.letter-form textarea{min-height:145px;line-height:1.65}
+.letter-form input::placeholder,.letter-form textarea::placeholder{color:#65736a;opacity:1}
+.letter-form input:focus,.letter-form select:focus,.letter-form textarea:focus{border-color:#95783e;box-shadow:0 0 0 3px rgba(197,167,107,.2);outline:none}
+.letter-form .help{display:block;color:#4b5d52;font-size:12px;font-weight:500;line-height:1.55;margin-top:6px}
+.autosave-bar{border:1.5px solid #6e9b7b;background:#eaf4ec;color:#204a31;font-weight:700;font-size:13px;padding:11px 14px}
+.letter-upload-field{border-top:1px solid #cbd6ce;padding-top:13px;margin-top:4px}
+.asset-upload{border:1.5px dashed #8da295;background:#f4f8f5;padding:11px 12px}
+.asset-upload .help{color:#334d3e;font-weight:600}
+.signer-card{border:1.5px solid #bdcbbf;background:#f6f9f6}
+.signer-card>b{font-size:14px}
+.number-continuation input{min-height:46px}
+@media(max-width:760px){.letter-form .field-label{font-size:14px}.letter-form input:not([type="file"]),.letter-form select,.letter-form textarea{font-size:14px}}
