@@ -512,7 +512,13 @@ function ensureRichLetterEditor(){
   const editor=$("#letter-preview-text");editor.contentEditable=String(form.dataset.step==="editor");
   if(form.dataset.step!=="editor")return;
   let recovered=false;
-  if(letterDraft.custom_letter_html){editor.innerHTML=sanitizeEditableLetterHtml(letterDraft.custom_letter_html);if(!editor.querySelector(".letter-info-table")&&editor.querySelectorAll(".letter-line").length<=1){const text=recoverFlattenedInvitationText(letterDraft.custom_letter_text||plainLetterTextFromHtml(editor.innerHTML));if(text!==plainLetterTextFromHtml(editor.innerHTML)){editor.innerHTML=editableLetterMarkup(text);letterDraft.custom_letter_text=text;letterDraft.body=text;letterDraft.custom_letter_html=editor.innerHTML;recovered=true}}}
+  if(letterDraft.custom_letter_html){
+    editor.innerHTML=sanitizeEditableLetterHtml(letterDraft.custom_letter_html);
+    const savedText=letterDraft.custom_letter_text||plainLetterTextFromHtml(editor.innerHTML);
+    const flattenedMeta=/Nomor\s*:[^\n]*Lampiran\s*:[^\n]*Perihal\s*:/i.test(savedText);
+    const flattenedStructure=editor.querySelectorAll(".letter-line").length<=1&&!editor.querySelector(".signature-layout-table");
+    if(flattenedMeta||flattenedStructure){const text=recoverFlattenedInvitationText(savedText);if(text!==savedText){editor.innerHTML=editableLetterMarkup(text);letterDraft.custom_letter_text=text;letterDraft.body=text;letterDraft.custom_letter_html=editor.innerHTML;recovered=true}}
+  }
   else {const base=letterDraft.custom_letter_text||composeLetter(letterDraft);editor.innerHTML=editableLetterMarkup(base);letterDraft.custom_letter_html=editor.innerHTML}
   editor.classList.add("editable-letter-text");protectLetterLineBreaks(editor);
   if(recovered)queueLetterDraftSave();
