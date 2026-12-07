@@ -173,11 +173,27 @@ printLetterDocument=function printLetterDocument(input){const win=window.open(''
 
 /* Invitation letter layout templates: four selectable compositions for the same letter data. */
 const LETTER_LAYOUTS = {
-  formal: {label:"Resmi standar", description:"Susunan surat resmi dengan isi undangan berupa paragraf."},
-  details: {label:"Rincian acara", description:"Hari/tanggal, waktu, tempat, dan nama acara ditata per baris."},
-  agenda: {label:"Dengan agenda", description:"Rincian acara disertai susunan agenda bernomor."},
-  recipients: {label:"Beberapa tujuan", description:"Blok tujuan menampilkan beberapa baris penerima dalam satu surat."}
+  formal: {label:"Surat undangan resmi", description:"Naskah surat lengkap dengan isi berbentuk paragraf."},
+  details: {label:"Surat dengan rincian acara", description:"Naskah lengkap dengan jadwal dan tempat acara tersusun rapi."},
+  agenda: {label:"Surat dengan susunan acara", description:"Naskah lengkap disertai tabel urutan acara."},
+  recipients: {label:"Surat untuk beberapa penerima", description:"Naskah lengkap dengan beberapa baris tujuan surat."}
 };
+const INVITATION_READY_TEMPLATES = {
+  formal:{recipient_lines:["Yth. [Nama/Jabatan Penerima]"],subject:"Undangan [Nama Kegiatan]",body:"Dengan hormat,\n\nSehubungan dengan [tujuan atau keterangan kegiatan], kami mengundang Bapak/Ibu untuk menghadiri [Nama Kegiatan] yang akan dilaksanakan pada [hari dan tanggal], pukul [waktu], bertempat di [tempat kegiatan].\n\nMengingat pentingnya kegiatan tersebut, besar harapan kami Bapak/Ibu berkenan hadir tepat waktu. Atas perhatian dan kesediaannya, kami ucapkan terima kasih.",event_name:"",event_day:"",event_time:"",event_place:"",event_agenda:""},
+  details:{recipient_lines:["Yth. [Nama/Jabatan Penerima]"],subject:"Undangan [Nama Kegiatan]",body:"Dengan hormat,\n\nDalam rangka [tujuan kegiatan], kami mengundang Bapak/Ibu untuk hadir pada kegiatan berikut. Mohon kiranya Bapak/Ibu dapat meluangkan waktu untuk menghadirinya.\n\nAtas perhatian dan kesediaannya, kami ucapkan terima kasih.",event_name:"[Nama kegiatan]",event_day:"[Hari, tanggal]",event_time:"[Waktu kegiatan]",event_place:"[Tempat kegiatan]",event_agenda:""},
+  agenda:{recipient_lines:["Yth. [Nama/Jabatan Penerima]"],subject:"Undangan [Nama Kegiatan]",body:"Dengan hormat,\n\nDalam rangka [tujuan kegiatan], kami mengundang Bapak/Ibu untuk menghadiri kegiatan di bawah ini. Susunan acara kami sertakan agar kegiatan dapat diikuti sesuai urutan.\n\nAtas perhatian dan kesediaan Bapak/Ibu, kami ucapkan terima kasih.",event_name:"[Nama kegiatan]",event_day:"[Hari, tanggal]",event_time:"[Waktu kegiatan]",event_place:"[Tempat kegiatan]",event_agenda:"[Waktu] — Pembukaan\n[Waktu] — Sambutan\n[Waktu] — Acara inti\n[Waktu] — Penutup"},
+  recipients:{recipient_lines:["Yth. [Nama/Jabatan Penerima 1]","[Nama/Jabatan Penerima 2]","di tempat"],subject:"Undangan [Nama Kegiatan]",body:"Dengan hormat,\n\nSehubungan dengan [tujuan kegiatan], kami mengundang Bapak/Ibu untuk menghadiri [Nama Kegiatan] pada [hari dan tanggal], pukul [waktu], bertempat di [tempat kegiatan].\n\nKehadiran Bapak/Ibu sangat kami harapkan. Atas perhatian dan kerja sama yang baik, kami ucapkan terima kasih.",event_name:"",event_day:"",event_time:"",event_place:"",event_agenda:""}
+};
+function applyInvitationReadyTemplate(key){
+  const template=INVITATION_READY_TEMPLATES[key],form=$("#letter-form"); if(!template||!form)return;
+  letterDraft=readLetterForm();
+  const hasContent=Boolean(String(letterDraft.subject||"").trim()||String(letterDraft.body||"").trim());
+  if(hasContent&&!window.confirm("Muat template surat lengkap? Perihal, tujuan, dan isi surat yang sedang terbuka akan diganti."))return;
+  letterDraft={...letterDraft,document_type:"Surat undangan",letter_layout:key,recipient_lines:[...template.recipient_lines],recipient:template.recipient_lines[0]||"",subject:template.subject,body:template.body,closing:"Demikian surat ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.",event_name:template.event_name,event_day:template.event_day,event_time:template.event_time,event_place:template.event_place,event_agenda:template.event_agenda};
+  form.elements.document_type.value="Surat undangan"; form.elements.letter_layout.value=key;
+  ["subject","body","closing","event_name","event_day","event_time","event_place","event_agenda"].forEach(name=>{if(form.elements[name])form.elements[name].value=letterDraft[name]||""});
+  renderRecipientInputs(); updateLetterPreview(); queueLetterDraftSave(); toast("Template surat lengkap dimuat. Silakan ubah bagian bertanda kurung siku.");
+}
 const composeLetterWithoutLayout = composeLetter;
 composeLetter = function composeLetterWithInvitationLayout(d={}) {
   if ((d.document_type||"Surat undangan") !== "Surat undangan") return composeLetterWithoutLayout(d);
@@ -205,7 +221,7 @@ newLetterDraft = function newLetterDraftWithLayout(){
 const letterComposerModalWithoutLayout = letterComposerModal;
 letterComposerModal = function letterComposerModalWithLayouts(){
   let html=letterComposerModalWithoutLayout();
-  const picker=`<div class="letter-form-section invitation-template-section"><h3>Tata letak surat undangan</h3><p class="help">Pilih susunan halaman. Data surat yang sudah diisi tetap tersimpan saat Bos berpindah template.</p><div class="form-grid"><label class="form-field full"><span class="field-label">Template tata letak</span><select name="letter_layout">${Object.entries(LETTER_LAYOUTS).map(([key,t])=>`<option value="${key}" ${((letterDraft.letter_layout||"formal")===key)?"selected":""}>${t.label}</option>`).join("")}</select><small id="letter-layout-description" class="help">${LETTER_LAYOUTS[letterDraft.letter_layout||"formal"].description}</small></label></div><div class="letter-layout-choices">${Object.entries(LETTER_LAYOUTS).map(([key,t])=>`<div class="letter-layout-choice ${((letterDraft.letter_layout||"formal")===key)?"active":""}" data-layout-choice="${key}"><b>${t.label}</b><small>${t.description}</small></div>`).join("")}</div><div class="layout-event-fields" data-layout-fields="details"><div class="form-grid"><label class="form-field"><span class="field-label">Nama acara</span><input name="event_name" placeholder="Contoh: Rapat Kerja Organisasi" value="${esc(letterDraft.event_name||"")}"></label><label class="form-field"><span class="field-label">Hari/tanggal acara</span><input name="event_day" placeholder="Contoh: Sabtu, 12 Desember 2026" value="${esc(letterDraft.event_day||"")}"></label><label class="form-field"><span class="field-label">Waktu acara</span><input name="event_time" placeholder="Contoh: Pukul 09.00 WIB" value="${esc(letterDraft.event_time||"")}"></label><label class="form-field"><span class="field-label">Tempat acara</span><input name="event_place" placeholder="Nama tempat dan alamat" value="${esc(letterDraft.event_place||"")}"></label></div></div><div class="layout-agenda-fields" data-layout-fields="agenda"><label class="form-field"><span class="field-label">Susunan acara</span><textarea name="event_agenda" placeholder="09.00 — Pembukaan\n09.15 — Sambutan\n10.00 — Acara inti">${esc(letterDraft.event_agenda||"")}</textarea><small class="help">Tulis satu agenda per baris. Urutan akan diberi nomor otomatis.</small></label></div></div>`;
+  const picker=`<div class="letter-form-section invitation-template-section"><h3>Pilih contoh surat undangan lengkap</h3><p class="help">Pilih naskah yang paling mendekati kebutuhan. Template akan mengisi surat lengkap; Bos dapat mengubah perihal, tujuan, isi, jadwal, dan susunan acara setelah dimuat.</p><input type="hidden" name="letter_layout" value="${esc(letterDraft.letter_layout||"formal")}"><div class="letter-layout-choices">${Object.entries(LETTER_LAYOUTS).map(([key,t])=>`<article class="letter-layout-choice ${((letterDraft.letter_layout||"formal")===key)?"active":""}" data-template-card="${key}"><b>${t.label}</b><small>${t.description}</small><p class="letter-template-sample">${esc(INVITATION_READY_TEMPLATES[key].body.split("\n\n").slice(1).join(" ").slice(0,132))}…</p><button type="button" class="btn btn-outline" data-action="load-invitation-template" data-template="${key}">Muat surat ini</button></article>`).join("")}</div><div class="layout-event-fields" data-layout-fields="details"><div class="form-grid"><label class="form-field"><span class="field-label">Nama acara</span><input name="event_name" placeholder="Contoh: Rapat Kerja Organisasi" value="${esc(letterDraft.event_name||"")}"></label><label class="form-field"><span class="field-label">Hari/tanggal acara</span><input name="event_day" placeholder="Contoh: Sabtu, 12 Desember 2026" value="${esc(letterDraft.event_day||"")}"></label><label class="form-field"><span class="field-label">Waktu acara</span><input name="event_time" placeholder="Contoh: Pukul 09.00 WIB" value="${esc(letterDraft.event_time||"")}"></label><label class="form-field"><span class="field-label">Tempat acara</span><input name="event_place" placeholder="Nama tempat dan alamat" value="${esc(letterDraft.event_place||"")}"></label></div></div><div class="layout-agenda-fields" data-layout-fields="agenda"><label class="form-field"><span class="field-label">Susunan acara</span><textarea name="event_agenda" placeholder="09.00 — Pembukaan\n09.15 — Sambutan\n10.00 — Acara inti">${esc(letterDraft.event_agenda||"")}</textarea><small class="help">Tulis satu agenda per baris. Urutan akan diberi nomor otomatis.</small></label></div></div>`;
   html=html.replace('</div><div class="letter-form-section"><div class="letter-section-head"><h3>1. Identitas surat',`</div>${picker}<div class="letter-form-section"><div class="letter-section-head"><h3>1. Identitas surat`);
   return html;
 };
@@ -221,7 +237,7 @@ refreshLetterCanvas = function refreshLetterCanvasWithLayout(){
   const layout=form.elements.letter_layout?.value||letterDraft.letter_layout||"formal";
   form.querySelector(".invitation-template-section")?.classList.toggle("hidden",(form.elements.document_type?.value||"Surat undangan")!=="Surat undangan");
   form.querySelectorAll("[data-layout-fields]").forEach(el=>el.hidden=!(layout==="agenda"?el.dataset.layoutFields==="details"||el.dataset.layoutFields==="agenda":layout==="details"?el.dataset.layoutFields==="details":false));
-  form.querySelectorAll("[data-layout-choice]").forEach(el=>el.classList.toggle("active",el.dataset.layoutChoice===layout));
+  form.querySelectorAll("[data-template-card]").forEach(el=>el.classList.toggle("active",el.dataset.templateCard===layout));
   const description=$("#letter-layout-description"); if(description)description.textContent=LETTER_LAYOUTS[layout]?.description||LETTER_LAYOUTS.formal.description;
 };
 function invitationAgendaRows(d={}){return String(d.event_agenda||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
@@ -267,7 +283,7 @@ enhanceLetterComposer = function enhanceLetterComposerWithLayouts(){
     else if(e.target.name==="document_type") {letterDraft=readLetterForm();refreshLetterCanvas();updateLetterPreview();queueLetterDraftSave();}
   });
   form.addEventListener("input",e=>{if((e.target.name||"").startsWith("event_")){letterDraft=readLetterForm();updateLetterPreview();queueLetterDraftSave();}});
-  form.addEventListener("click",e=>{const choice=e.target.closest("[data-layout-choice]");if(choice){const select=form.elements.letter_layout;if(select){select.value=choice.dataset.layoutChoice;letterDraft=readLetterForm();updateLetterPreview();queueLetterDraftSave();}}});
+  form.addEventListener("click",e=>{const load=e.target.closest('[data-action="load-invitation-template"]');if(load)applyInvitationReadyTemplate(load.dataset.template)});
   refreshLetterCanvas();
 };
 
