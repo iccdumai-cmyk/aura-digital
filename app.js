@@ -506,6 +506,14 @@ function protectLetterLineBreaks(editor){
     editor.dispatchEvent(new Event("input",{bubbles:true}));
   });
 }
+function saveRichLetterEditorState(editor){letterDraft=readLetterForm();letterDraft.custom_letter_html=editor.innerHTML;letterDraft.custom_letter_text=plainLetterTextFromHtml(editor.innerHTML);letterDraft.body=letterDraft.custom_letter_text;queueLetterDraftSave()}
+function insertRichLetterBreak(editor){
+  if(editor.dataset.insertingLineBreak)return;
+  editor.dataset.insertingLineBreak="1";
+  const before=editor.innerHTML,inserted=document.execCommand("insertLineBreak",false,null);
+  if(!inserted&&editor.innerHTML===before){const selection=window.getSelection();if(selection?.rangeCount){const range=selection.getRangeAt(0);if(editor.contains(range.startContainer)){range.deleteContents();const br=document.createElement("br");range.insertNode(br);range.setStartAfter(br);range.collapse(true);selection.removeAllRanges();selection.addRange(range)}}}
+  delete editor.dataset.insertingLineBreak;saveRichLetterEditorState(editor)
+}
 function ensureRichLetterEditor(){
   const form=$("#letter-form"),old=$("#letter-preview-text");if(!form||!old)return;
   if(old.tagName!=="DIV"){const next=document.createElement("div");next.id=old.id;next.className=old.className;next.setAttribute("aria-label","Teks surat, klik untuk mengedit");old.replaceWith(next)}
@@ -521,7 +529,7 @@ function ensureRichLetterEditor(){
   }
   else {const base=letterDraft.custom_letter_text||composeLetter(letterDraft);editor.innerHTML=editableLetterMarkup(base);letterDraft.custom_letter_html=editor.innerHTML}
   editor.classList.add("editable-letter-text");protectLetterLineBreaks(editor);
-  if(!editor.dataset.undoRedoBound){editor.dataset.undoRedoBound="1";editor.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey){event.preventDefault();document.execCommand("insertLineBreak",false,null);letterDraft=readLetterForm();letterDraft.custom_letter_html=editor.innerHTML;letterDraft.custom_letter_text=plainLetterTextFromHtml(editor.innerHTML);letterDraft.body=letterDraft.custom_letter_text;queueLetterDraftSave();return}if(!(event.ctrlKey||event.metaKey)||event.altKey)return;const key=event.key.toLowerCase(),undo=key==="z"&&!event.shiftKey,redo=key==="y"||(key==="z"&&event.shiftKey);if(!undo&&!redo)return;event.preventDefault();document.execCommand(undo?"undo":"redo",false,null);letterDraft=readLetterForm();letterDraft.custom_letter_html=editor.innerHTML;letterDraft.custom_letter_text=plainLetterTextFromHtml(editor.innerHTML);letterDraft.body=letterDraft.custom_letter_text;queueLetterDraftSave()})}
+  if(!editor.dataset.undoRedoBound){editor.dataset.undoRedoBound="1";editor.addEventListener("beforeinput",event=>{if(!["insertParagraph","insertLineBreak"].includes(event.inputType)||editor.dataset.insertingLineBreak)return;event.preventDefault();insertRichLetterBreak(editor)});editor.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey){event.preventDefault();insertRichLetterBreak(editor);return}if(!(event.ctrlKey||event.metaKey)||event.altKey)return;const key=event.key.toLowerCase(),undo=key==="z"&&!event.shiftKey,redo=key==="y"||(key==="z"&&event.shiftKey);if(!undo&&!redo)return;event.preventDefault();document.execCommand(undo?"undo":"redo",false,null);saveRichLetterEditorState(editor)})}
   if(recovered)queueLetterDraftSave();
 }
 const setInvitationEditorModeBeforeRich=setInvitationEditorMode;
