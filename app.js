@@ -224,6 +224,40 @@ refreshLetterCanvas = function refreshLetterCanvasWithLayout(){
   form.querySelectorAll("[data-layout-choice]").forEach(el=>el.classList.toggle("active",el.dataset.layoutChoice===layout));
   const description=$("#letter-layout-description"); if(description)description.textContent=LETTER_LAYOUTS[layout]?.description||LETTER_LAYOUTS.formal.description;
 };
+function invitationAgendaRows(d={}){return String(d.event_agenda||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
+function invitationAgendaTable(d={}){const rows=invitationAgendaRows(d);return rows.length?`<table class="invitation-agenda-preview"><thead><tr><th>No.</th><th>Susunan acara</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x)}</td></tr>`).join("")}</tbody></table>`:""}
+const updateLetterPreviewWithoutAgendaTable = updateLetterPreview;
+updateLetterPreview = function updateLetterPreviewWithAgendaTable(){
+  updateLetterPreviewWithoutAgendaTable();
+  $("#letter-agenda-preview")?.remove();
+  const d=letterDraft,preview=$("#letter-preview-text");
+  if(!preview||d.document_type!=="Surat undangan"||d.letter_layout!=="agenda"||!invitationAgendaRows(d).length)return;
+  const text=preview.textContent||"",marker="Susunan acara:\n",at=text.lastIndexOf(marker);
+  if(at<0)return;
+  preview.textContent=text.slice(0,at).trimEnd();
+  const table=document.createElement("div");table.id="letter-agenda-preview";table.innerHTML=invitationAgendaTable(d);preview.insertAdjacentElement("afterend",table);
+};
+const printLetterWithoutAgendaTable = printLetterDocument;
+printLetterDocument = function printLetterWithAgendaTable(input){
+  const d=typeof input==="string"?(parseStoredLetter(input)||null):input;
+  if(!d||d.document_type!=="Surat undangan"||d.letter_layout!=="agenda"||!invitationAgendaRows(d).length)return printLetterWithoutAgendaTable(input);
+  const originalOpen=window.open;
+  window.open=function(...args){
+    const win=originalOpen.apply(window,args);
+    if(!win)return win;
+    const originalWrite=win.document.write.bind(win.document);
+    win.document.write=function(markup){
+      const match=markup.match(/<pre class="letter-copy">([\s\S]*?)<\/pre>/);
+      if(match){
+        const marker="Susunan acara:\n",at=match[1].lastIndexOf(marker);
+        if(at>=0){const before=match[1].slice(0,at).trimEnd(),table=invitationAgendaTable(d),style=".invitation-agenda-preview{width:100%;border-collapse:collapse;margin:4mm 0 0;font:12pt/1.45 'Times New Roman',serif}.invitation-agenda-preview th,.invitation-agenda-preview td{border:1px solid #28362f;padding:2.2mm 3mm;text-align:left;vertical-align:top}.invitation-agenda-preview th{background:#edf2ed;font-weight:bold}.invitation-agenda-preview th:first-child,.invitation-agenda-preview td:first-child{width:14mm;text-align:center}";markup=markup.replace(match[0],`<pre class="letter-copy">${before}</pre>${table}`).replace("</style>",style+"</style>");}
+      }
+      return originalWrite(markup);
+    };
+    return win;
+  };
+  try{return printLetterWithoutAgendaTable(input)}finally{window.open=originalOpen}
+};
 const enhanceLetterComposerWithoutLayouts = enhanceLetterComposer;
 enhanceLetterComposer = function enhanceLetterComposerWithLayouts(){
   enhanceLetterComposerWithoutLayouts();

@@ -114,5 +114,9 @@
 .invitation-template-section .help{font-size:12px;line-height:1.55}
 .layout-event-fields,.layout-agenda-fields{margin-top:13px;padding:13px;border:1px solid #dce6df;border-radius:10px;background:#f8fbf8}
 .layout-agenda-fields textarea{min-height:108px}
+.invitation-agenda-preview{width:100%;border-collapse:collapse;margin:15px 0;color:#17251e;background:#fff;font-size:13px}
+.invitation-agenda-preview th,.invitation-agenda-preview td{border:1px solid #b8c8be;padding:9px 11px;text-align:left;vertical-align:top}
+.invitation-agenda-preview th{background:#eaf1eb;color:#173b32;font-weight:700}
+.invitation-agenda-preview th:first-child,.invitation-agenda-preview td:first-child{width:52px;text-align:center}
 [data-layout-fields][hidden]{display:none!important}
 @media(max-width:620px){.letter-layout-choices{grid-template-columns:1fr}.letter-layout-choice{min-height:0}}
