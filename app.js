@@ -218,7 +218,7 @@ composeLetter = function composeLetterWithInvitationLayout(d={}) {
   const recipientLines=letterRecipientLines(d).map(x=>x.trim()).filter(Boolean);
   const signers=Array.isArray(d.signers)&&d.signers.length?d.signers:[{name:d.signer||"[Nama penandatangan]",role:d.signer_role||"[Jabatan]"}];
   let invitationBody=body||"[Tuliskan maksud surat undangan di sini.]";
-  if (layout==="details" || layout==="agenda") {
+  {
     const details=[["Hari/Tanggal",d.event_day],["Waktu",d.event_time],["Tempat",d.event_place],["Acara",d.event_agenda||d.event_name]].filter(([,v])=>String(v||"").trim());
     if(details.length) invitationBody += "\n\nRincian acara:\n"+details.map(([k,v])=>`${k}: ${String(v).trim()}`).join("\n");
     if(layout==="agenda") {
@@ -323,6 +323,7 @@ applyInvitationReadyTemplate=function applyInvitationTemplateAndOpenEditor(key){
 function setInvitationEditorMode(form){
   form.dataset.step=form.dataset.step||"choose";
   const choose=form.dataset.step!=="editor";
+  form.closest(".letter-layout")?.classList.toggle("template-choose-layout",choose);
   form.classList.toggle("template-step-choose",choose);
   form.classList.toggle("template-step-editor",!choose);
   const editor=form.querySelector(".template-editor-workspace");
@@ -333,7 +334,7 @@ function setInvitationEditorMode(form){
 const letterComposerBeforeTwoStages=letterComposerModal;
 letterComposerModal=function letterComposerModalTwoStages(){
   let html=letterComposerBeforeTwoStages();
-  html=html.replace("Gunakan tata letak ini","Pilih template ini");
+  html=html.split("Gunakan tata letak ini").join("Pilih template ini");
   html=html.replace("Sorot salah satu bentuk surat untuk melihat contoh lengkapnya; tekan “Pilih template ini” untuk memuatnya, lalu ubah isi surat sesuai kebutuhan.","Sorot tata letak di kiri untuk melihat contoh surat lengkap di kanan. Setelah cocok, pilih templatenya.");
   return html;
 };

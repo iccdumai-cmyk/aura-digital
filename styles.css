@@ -183,3 +183,6 @@
 @media(max-width:760px){.template-step-choose .invitation-template-section{grid-template-columns:1fr}.template-step-choose .invitation-template-section>.letter-layout-choices,.template-step-choose .invitation-template-section>.invitation-example-wrap{grid-column:1;grid-row:auto;position:static}.template-editor-heading{align-items:flex-start;flex-direction:column}.template-editor-workspace .letter-paper{min-height:480px}.template-editor-actions .letter-actions{width:100%}.template-editor-actions .letter-actions .btn{flex:1}}
 
 .template-step-choose .layout-event-fields,.template-step-choose .layout-agenda-fields{display:none!important}
+
+.letter-layout.template-choose-layout{grid-template-columns:minmax(0,1fr)}
+.template-step-choose .invitation-template-section{grid-template-columns:minmax(210px,.72fr) minmax(0,1.28fr)}
