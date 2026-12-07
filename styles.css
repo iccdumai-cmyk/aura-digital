@@ -186,3 +186,5 @@
 
 .letter-layout.template-choose-layout{grid-template-columns:minmax(0,1fr)}
 .template-step-choose .invitation-template-section{grid-template-columns:minmax(210px,.72fr) minmax(0,1.28fr)}
+
+.letter-layout.template-focused-layout{grid-template-columns:minmax(0,1fr)}

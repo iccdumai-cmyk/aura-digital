@@ -332,6 +332,7 @@ function setInvitationEditorMode(form){
   form.dataset.step=form.dataset.step||"choose";
   const choose=form.dataset.step!=="editor";
   form.closest(".letter-layout")?.classList.toggle("template-choose-layout",choose);
+  form.closest(".letter-layout")?.classList.add("template-focused-layout");
   form.classList.toggle("template-step-choose",choose);
   form.classList.toggle("template-step-editor",!choose);
   const editor=form.querySelector(".template-editor-workspace");
@@ -361,6 +362,7 @@ enhanceLetterComposer=function enhanceLetterComposerTwoStages(){
   }
   const workspace=form.querySelector(".template-editor-workspace");
   if(paperPanel&&!workspace.querySelector(".letter-preview-panel"))workspace.querySelector(".template-paper-stage").append(paperPanel);
+  workspace.querySelector(".letter-preview-head h3")?.replaceChildren(document.createTextNode("Lembar surat"));
   const sectionWithSigner=form.querySelector("#signer-fields")?.closest(".letter-form-section");
   if(sectionWithSigner){
     const count=sectionWithSigner.querySelector('[name="signer_count"]')?.closest(".form-field");
