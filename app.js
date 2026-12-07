@@ -475,6 +475,30 @@ function editableLetterMarkup(source){
   return out.join("");
 }
 function plainLetterTextFromHtml(html){const box=document.createElement("div");box.innerHTML=String(html||"");return (box.innerText||box.textContent||"").replace(/\u00a0/g," ").replace(/\r/g,"")}
+function protectLetterLineBreaks(editor){
+  if(editor.dataset.lineBreakGuard)return;editor.dataset.lineBreakGuard="1";
+  editor.addEventListener("beforeinput",event=>{
+    if(!["deleteContentBackward","deleteContentForward"].includes(event.inputType))return;
+    const selection=window.getSelection();if(!selection?.isCollapsed||!selection.rangeCount)return;
+    const range=selection.getRangeAt(0),node=range.startContainer;
+    const block=(node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest(".letter-line");
+    if(!block||!editor.contains(block))return;
+    const atStart=range.startOffset===0&&(node===block||node===block.firstChild);
+    const atEnd=node===block.lastChild&&range.startOffset===(node.nodeType===Node.TEXT_NODE?node.textContent.length:node.childNodes.length);
+    const backward=event.inputType==="deleteContentBackward",edge=backward?atStart:atEnd,blank=!block.textContent.trim();
+    if(!edge&&!(blank&&atStart))return;
+    const sibling=backward?block.previousElementSibling:block.nextElementSibling;
+    if(blank){
+      event.preventDefault();const previous=block.previousElementSibling,next=block.nextElementSibling;block.remove();
+      const target=backward?(previous||next):(next||previous);if(target){const caret=document.createRange();caret.selectNodeContents(target);caret.collapse(backward?false:true);selection.removeAllRanges();selection.addRange(caret)}else editor.innerHTML='<div class="letter-line"><br></div>';
+      editor.dispatchEvent(new Event("input",{bubbles:true}));return;
+    }
+    if(!sibling?.classList.contains("letter-line")||sibling.textContent.trim())return;
+    event.preventDefault();sibling.remove();
+    const caret=document.createRange();caret.selectNodeContents(block);caret.collapse(backward);selection.removeAllRanges();selection.addRange(caret);
+    editor.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+}
 function ensureRichLetterEditor(){
   const form=$("#letter-form"),old=$("#letter-preview-text");if(!form||!old)return;
   if(old.tagName!=="DIV"){const next=document.createElement("div");next.id=old.id;next.className=old.className;next.setAttribute("aria-label","Teks surat, klik untuk mengedit");old.replaceWith(next)}
@@ -482,7 +506,7 @@ function ensureRichLetterEditor(){
   if(form.dataset.step!=="editor")return;
   if(letterDraft.custom_letter_html)editor.innerHTML=sanitizeEditableLetterHtml(letterDraft.custom_letter_html);
   else {const base=letterDraft.custom_letter_text||composeLetter(letterDraft);editor.innerHTML=editableLetterMarkup(base);letterDraft.custom_letter_html=editor.innerHTML}
-  editor.classList.add("editable-letter-text");
+  editor.classList.add("editable-letter-text");protectLetterLineBreaks(editor);
 }
 const setInvitationEditorModeBeforeRich=setInvitationEditorMode;
 setInvitationEditorMode=function setInvitationEditorModeWithRichText(form){setInvitationEditorModeBeforeRich(form);ensureRichLetterEditor()};
