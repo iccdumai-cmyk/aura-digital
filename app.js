@@ -453,7 +453,7 @@ renderModal=function renderModalWithFullScreenLetter(){
 };
 
 function editableLetterEscape(value){return String(value||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\"/g,"&quot;").replace(/'/g,"&#39;")}
-function sanitizeEditableLetterHtml(html){const template=document.createElement("template");template.innerHTML=String(html||"");const allowed=new Set(["DIV","P","BR","TABLE","TBODY","TR","TD","STRONG","B","EM","I","U","SPAN"]),classes=new Set(["letter-line","letter-info-table","letter-event-table","letter-signature-space"]);template.content.querySelectorAll("*").forEach(el=>{if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);return}Array.from(el.attributes).forEach(a=>{if(a.name==="class"){const keep=a.value.split(/\s+/).filter(x=>classes.has(x));if(keep.length)el.className=keep.join(" ");else el.removeAttribute("class")}else if(!["colspan","rowspan"].includes(a.name))el.removeAttribute(a.name)})});return template.innerHTML}
+function sanitizeEditableLetterHtml(html){const template=document.createElement("template");template.innerHTML=String(html||"");const allowed=new Set(["DIV","P","BR","TABLE","TBODY","TR","TD","STRONG","B","EM","I","U","SPAN"]),classes=new Set(["letter-line","letter-info-table","letter-event-table","letter-signature-space","signature-layout-table"]);template.content.querySelectorAll("*").forEach(el=>{if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);return}Array.from(el.attributes).forEach(a=>{if(a.name==="class"){const keep=a.value.split(/\s+/).filter(x=>classes.has(x));if(keep.length)el.className=keep.join(" ");else el.removeAttribute("class")}else if(a.name==="style"){const align=a.value.match(/text-align\s*:\s*(left|center|right|justify)/i);if(align)el.setAttribute("style",`text-align:${align[1].toLowerCase()}`);else el.removeAttribute("style")}else if(!["colspan","rowspan"].includes(a.name))el.removeAttribute(a.name)})});return template.innerHTML}
 function editableLetterMarkup(source){
   const lines=String(source||"").replace(/\r/g,"").split("\n"),out=[];
   const cell=value=>`<td>${editableLetterEscape(value)}</td>`;
@@ -532,12 +532,64 @@ printLetterDocument=function printLetterRichDocument(input){
   const d=typeof input==="string"?(parseStoredLetter(input)||null):input;
   if(!d?.custom_letter_html)return printLetterBeforeRich(input);
   const win=window.open("","_blank");if(!win){toast("Izinkan pop-up untuk mencetak dokumen.",true);return false}
-  const size=d.paper_size==="F4"?"F4":"A4",width=size==="F4"?"215.9":"210",height=size==="F4"?"330.2":"297";
+  const size=d.paper_size==="F4"?"F4":"A4",width=size==="F4"?"215.9":"210",height=size==="F4"?"330.2":"297";const safeTop=Math.max(20,Math.min(110,Number(d.safe_top_mm)||52)),safeBottom=Math.max(10,Math.min(80,Number(d.safe_bottom_mm)||25));
   const source=document.createElement("div");source.innerHTML=sanitizeEditableLetterHtml(d.custom_letter_html);
-  source.querySelectorAll("script,style,iframe,object,embed,link,meta").forEach(x=>x.remove());source.querySelectorAll("*").forEach(el=>{Array.from(el.attributes).forEach(a=>{if(!["class","colspan","rowspan"].includes(a.name))el.removeAttribute(a.name)})});
+  source.querySelectorAll("script,style,iframe,object,embed,link,meta").forEach(x=>x.remove());source.querySelectorAll("*").forEach(el=>{Array.from(el.attributes).forEach(a=>{if(!["class","colspan","rowspan","style"].includes(a.name))el.removeAttribute(a.name)})});
   const bg=d.letterhead_data?`<img class="page-background" alt="" src="${d.letterhead_data}">`:"";
   const sig=d.signature_data?`<img class="print-overlay signature" alt="Tanda tangan" src="${d.signature_data}" style="left:${Number(d.signature_x)||50}%;top:${Number(d.signature_y)||87}%;width:${Number(d.signature_w)||19}%">`:"";
   const stamp=d.stamp_data?`<img class="print-overlay stamp" alt="Stempel" src="${d.stamp_data}" style="left:${Number(d.stamp_x)||50}%;top:${Number(d.stamp_y)||87}%;width:${Number(d.stamp_w)||17}%;opacity:${(Number(d.stamp_opacity)||82)/100}">`:"";
-  win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Surat ${editableLetterEscape(d.subject||"AURA DIGITAL")}</title><style>@page{size:${width}mm ${height}mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;color:#17251e;font:12pt/1.6 "Times New Roman",serif}.page-background{position:fixed;inset:0;width:${width}mm;height:${height}mm;object-fit:fill;z-index:0}.letter-content{position:relative;z-index:1;padding:27mm 23mm 24mm;min-height:100vh}.letter-editable-document{position:relative;z-index:1}.letter-line{min-height:1.6em;white-space:pre-wrap;overflow-wrap:anywhere}.letter-info-table,.letter-event-table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;break-inside:avoid;page-break-inside:avoid}.letter-info-table td,.letter-event-table td{border:0;padding:0 2mm 0 0;vertical-align:top}.letter-info-table td:first-child,.letter-event-table td:first-child{width:27mm;white-space:nowrap}.letter-info-table td:nth-child(2),.letter-event-table td:nth-child(2){width:5mm}.print-overlay{position:fixed;z-index:4;height:auto;max-height:20%;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}.stamp{max-height:36%;mix-blend-mode:multiply}</style></head><body>${bg}<main class="letter-content"><div class="letter-editable-document">${source.innerHTML}</div>${sig}${stamp}</main><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);win.document.close();return true;
+  win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Surat ${editableLetterEscape(d.subject||"AURA DIGITAL")}</title><style>@page{size:${width}mm ${height}mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;color:#17251e;font:12pt/1.6 "Times New Roman",serif}.page-background{position:fixed;inset:0;width:${width}mm;height:${height}mm;object-fit:fill;z-index:0}.letter-content{position:relative;z-index:1;padding:${safeTop}mm 23mm ${safeBottom}mm;min-height:100vh}.letter-editable-document{position:relative;z-index:1}.letter-line{min-height:1.6em;white-space:pre-wrap;overflow-wrap:anywhere}.letter-info-table,.letter-event-table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;break-inside:avoid;page-break-inside:avoid}.letter-info-table td,.letter-event-table td{border:0;padding:0 2mm 0 0;vertical-align:top}.letter-info-table td:first-child,.letter-event-table td:first-child{width:27mm;white-space:nowrap}.letter-info-table td:nth-child(2),.letter-event-table td:nth-child(2){width:5mm}.print-overlay{position:fixed;z-index:4;height:auto;max-height:20%;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}.stamp{max-height:36%;mix-blend-mode:multiply}</style></head><body>${bg}<main class="letter-content"><div class="letter-editable-document">${source.innerHTML}</div>${sig}${stamp}</main><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);win.document.close();return true;
+};
+
+/* Page safe-area guides, practical text tools, and insertable signature layouts. */
+let letterSavedSelection=null;
+const newLetterDraftBeforeRulers=newLetterDraft;
+newLetterDraft=function newLetterDraftWithSafeMargins(){return {...newLetterDraftBeforeRulers(),safe_top_mm:52,safe_bottom_mm:25}};
+function signatureLayoutHtml(layout){
+  const cell=(i)=>`<td><strong>[Nama penanda tangan ${i}]</strong><br>[Jabatan]</td>`;
+  const row=(items)=>`<tr>${items.map(cell).join("")}</tr>`;
+  const layouts={
+    center:`<table class="signature-layout-table"><tbody><tr><td colspan="3"><strong>[Nama penanda tangan]</strong><br>[Jabatan]</td></tr></tbody></table>`,
+    two:`<table class="signature-layout-table"><tbody>${row([1,2])}</tbody></table>`,
+    three:`<table class="signature-layout-table"><tbody>${row([1,2,3])}</tbody></table>`,
+    four:`<table class="signature-layout-table"><tbody>${row([1,2])}${row([3,4])}</tbody></table>`,
+    five:`<table class="signature-layout-table"><tbody>${row([1,2,3])}<tr><td></td>${cell(4)}${cell(5)}</tr></tbody></table>`
+  };
+  return layouts[layout]||layouts.center;
+}
+function syncLetterSafeArea(){
+  const form=$("#letter-form"),paper=$("#letter-paper"),editor=$("#letter-preview-text");if(!form||!paper)return;
+  const top=Math.max(20,Math.min(110,Number(form.elements.safe_top_mm?.value)||52)),bottom=Math.max(10,Math.min(80,Number(form.elements.safe_bottom_mm?.value)||25)),height=(letterDraft.paper_size||"A4")==="F4"?330.2:297;
+  letterDraft.safe_top_mm=top;letterDraft.safe_bottom_mm=bottom;
+  if(editor){editor.style.paddingTop=`${top}mm`;editor.style.paddingBottom=`${bottom}mm`}
+  paper.querySelectorAll(".letter-safe-guide").forEach(x=>x.remove());
+  paper.insertAdjacentHTML("beforeend",`<div class="letter-safe-guide letter-safe-top" style="top:${top/height*100}%"><span>Batas teks atas · ${top} mm</span></div><div class="letter-safe-guide letter-safe-bottom" style="bottom:${bottom/height*100}%"><span>Batas teks bawah · ${bottom} mm</span></div>`);
+}
+const refreshLetterCanvasBeforeSafeArea=refreshLetterCanvas;
+refreshLetterCanvas=function refreshLetterCanvasWithSafeArea(){refreshLetterCanvasBeforeSafeArea();syncLetterSafeArea()};
+const enhanceLetterComposerBeforeTools=enhanceLetterComposer;
+enhanceLetterComposer=function enhanceLetterComposerWithTools(){
+  enhanceLetterComposerBeforeTools();
+  const form=$("#letter-form"),workspace=form?.querySelector(".template-editor-workspace"),stage=workspace?.querySelector(".template-paper-stage"),editor=$("#letter-preview-text");if(!form||!workspace||!stage||!editor)return;
+  if(!workspace.querySelector(".letter-edit-tools")){
+    stage.insertAdjacentHTML("afterbegin",`<section class="letter-edit-tools"><div class="edit-tools-head"><div><h3>Alat edit surat</h3><p>Atur batas aman teks, format isi, atau sisipkan tata letak tanda tangan.</p></div></div><div class="safe-margin-controls"><label><span>Batas atas dari tepi kertas</span><div class="mm-control"><input name="safe_top_mm" type="number" min="20" max="110" value="${Number(letterDraft.safe_top_mm)||52}"><b>mm</b></div></label><label><span>Batas bawah dari tepi kertas</span><div class="mm-control"><input name="safe_bottom_mm" type="number" min="10" max="80" value="${Number(letterDraft.safe_bottom_mm)||25}"><b>mm</b></div></label><small>Garis putus-putus pada kertas menunjukkan area aman. Teks dimulai di bawah batas atas agar kop surat tetap terbaca.</small></div><div class="letter-format-toolbar" role="toolbar" aria-label="Format teks surat"><button type="button" data-format="bold" title="Tebal"><b>B</b></button><button type="button" data-format="italic" title="Miring"><i>I</i></button><button type="button" data-format="underline" title="Garis bawah"><u>U</u></button><span class="toolbar-divider"></span><button type="button" data-format="justifyLeft" title="Rata kiri">Rata kiri</button><button type="button" data-format="justifyCenter" title="Rata tengah">Tengah</button><button type="button" data-format="justifyRight" title="Rata kanan">Rata kanan</button><span class="toolbar-divider"></span><button type="button" data-format="undo" title="Urungkan">↶</button><button type="button" data-format="redo" title="Ulangi">↷</button></div><div class="signature-layout-inserter"><label for="signature-layout-choice">Tata letak nama dan jabatan</label><select id="signature-layout-choice"><option value="center">1 orang · tengah</option><option value="two">2 orang · kiri dan kanan</option><option value="three">3 orang · sejajar</option><option value="four">4 orang · dua baris</option><option value="five">5 orang · tiga di atas, dua di bawah</option></select><button type="button" class="btn btn-outline" data-insert-signature-layout>Sisipkan tata letak</button><small>Letakkan kursor di bagian tanda tangan. Setelah disisipkan, ganti teks nama dan jabatan pada setiap posisi.</small></div></section>`);
+  }
+  const tools=workspace.querySelector(".letter-edit-tools");
+  if(!tools.dataset.bound){
+    tools.dataset.bound="1";
+    const remember=()=>{const sel=window.getSelection();if(sel?.rangeCount&&editor.contains(sel.anchorNode))letterSavedSelection=sel.getRangeAt(0).cloneRange()};
+    editor.addEventListener("mouseup",remember);editor.addEventListener("keyup",remember);
+    tools.addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault();remember()});
+    tools.addEventListener("click",e=>{
+      const format=e.target.closest("[data-format]");
+      if(format){editor.focus();if(letterSavedSelection){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(letterSavedSelection)}document.execCommand(format.dataset.format,false,null);letterSavedSelection=null;letterDraft=readLetterForm();letterDraft.custom_letter_html=editor.innerHTML;letterDraft.custom_letter_text=plainLetterTextFromHtml(editor.innerHTML);letterDraft.body=letterDraft.custom_letter_text;queueLetterDraftSave();return}
+      if(e.target.closest("[data-insert-signature-layout]")){
+        editor.focus();const sel=window.getSelection();if(letterSavedSelection){sel.removeAllRanges();sel.addRange(letterSavedSelection)}else{const range=document.createRange();range.selectNodeContents(editor);range.collapse(false);sel.removeAllRanges();sel.addRange(range)}
+        document.execCommand("insertHTML",false,signatureLayoutHtml(tools.querySelector("#signature-layout-choice")?.value));letterSavedSelection=null;letterDraft=readLetterForm();letterDraft.custom_letter_html=editor.innerHTML;letterDraft.custom_letter_text=plainLetterTextFromHtml(editor.innerHTML);letterDraft.body=letterDraft.custom_letter_text;queueLetterDraftSave();
+      }
+    });
+  }
+  if(!form.dataset.safeAreaBound){form.dataset.safeAreaBound="1";form.addEventListener("input",e=>{if(e.target.name==="safe_top_mm"||e.target.name==="safe_bottom_mm"){letterDraft=readLetterForm();syncLetterSafeArea();queueLetterDraftSave()}});form.addEventListener("change",e=>{if(e.target.name==="safe_top_mm"||e.target.name==="safe_bottom_mm"){letterDraft=readLetterForm();syncLetterSafeArea();queueLetterDraftSave()}})}
+  syncLetterSafeArea();
 };
 start();
