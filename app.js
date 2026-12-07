@@ -197,7 +197,7 @@ function applyInvitationReadyTemplate(key){
 function invitationTemplateExample(key){
   const agenda=key==="agenda",details=key==="details"||agenda,multi=key==="recipients";
   const recipients=multi?["Yth. Ketua Panitia","Yth. Sekretaris Panitia","di tempat"]:["Yth. Bapak/Ibu Pengurus","di tempat"];
-  const eventRows=details?`<div class="invitation-example-details"><div><b>Nama kegiatan</b><span>Rapat Koordinasi Organisasi</span></div><div><b>Hari/tanggal</b><span>Sabtu, 12 Desember 2026</span></div><div><b>Waktu</b><span>09.00 WIB — selesai</span></div><div><b>Tempat</b><span>Sekretariat Organisasi, Dumai</span></div></div>`:"";
+  const eventRows=details?`<div class="invitation-example-details"><div><b>Hari/Tanggal</b><span>Sabtu, 12 Desember 2026</span></div><div><b>Waktu</b><span>09.00 WIB — selesai</span></div><div><b>Tempat</b><span>Sekretariat Organisasi, Dumai</span></div><div><b>Acara</b><span>Rapat Koordinasi Organisasi</span></div></div>`:"";
   const agendaTable=agenda?`<table class="invitation-example-agenda"><thead><tr><th>No.</th><th>Waktu</th><th>Acara</th></tr></thead><tbody><tr><td>1</td><td>09.00</td><td>Pembukaan</td></tr><tr><td>2</td><td>09.15</td><td>Sambutan ketua</td></tr><tr><td>3</td><td>09.30</td><td>Rapat koordinasi</td></tr><tr><td>4</td><td>11.30</td><td>Penutup</td></tr></tbody></table>`:"";
   const body=agenda?"Dalam rangka memperkuat koordinasi dan menyusun rencana kerja organisasi, kami mengundang Bapak/Ibu untuk hadir dan berpartisipasi dalam kegiatan tersebut. Besar harapan kami Bapak/Ibu dapat hadir tepat waktu.":details?"Dalam rangka memperkuat koordinasi dan menyusun rencana kerja organisasi, kami mengundang Bapak/Ibu untuk menghadiri kegiatan dengan rincian sebagaimana tercantum di atas. Kehadiran dan masukan Bapak/Ibu sangat kami harapkan.":multi?"Sehubungan dengan rencana pelaksanaan program kerja organisasi, kami mengundang Bapak/Ibu untuk menghadiri Rapat Koordinasi Organisasi pada Sabtu, 12 Desember 2026, pukul 09.00 WIB, bertempat di Sekretariat Organisasi, Dumai.":"Sehubungan dengan rencana pelaksanaan program kerja organisasi, kami mengundang Bapak/Ibu untuk menghadiri Rapat Koordinasi Organisasi yang akan dilaksanakan pada Sabtu, 12 Desember 2026, pukul 09.00 WIB, bertempat di Sekretariat Organisasi, Dumai. Mengingat pentingnya agenda tersebut, kami berharap Bapak/Ibu dapat hadir tepat waktu.";
   return `<div class="invitation-example-paper layout-${key}"><div class="example-organization">NAMA ORGANISASI</div><div class="example-address">Dumai · Ruang kerja organisasi</div><div class="example-date">Dumai, 7 Desember 2026</div><div class="example-meta"><span>Nomor: 001/ORG/XII/2026</span><span>Lampiran: —</span><b>Perihal: Undangan Rapat Koordinasi</b></div><div class="example-recipient">${recipients.map(x=>`<span>${esc(x)}</span>`).join("")}</div><p>Dengan hormat,</p><p>${esc(body)}</p>${eventRows}${agendaTable}<p>Demikian undangan ini kami sampaikan. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.</p><div class="example-sign">Hormat kami,<br><b>NAMA ORGANISASI</b><br><br><br><u>Nama Ketua</u><br>Ketua</div></div>`;
@@ -219,7 +219,7 @@ composeLetter = function composeLetterWithInvitationLayout(d={}) {
   const signers=Array.isArray(d.signers)&&d.signers.length?d.signers:[{name:d.signer||"[Nama penandatangan]",role:d.signer_role||"[Jabatan]"}];
   let invitationBody=body||"[Tuliskan maksud surat undangan di sini.]";
   if (layout==="details" || layout==="agenda") {
-    const details=[["Nama acara",d.event_name],["Hari/tanggal",d.event_day],["Waktu",d.event_time],["Tempat",d.event_place]].filter(([,v])=>String(v||"").trim());
+    const details=[["Hari/Tanggal",d.event_day],["Waktu",d.event_time],["Tempat",d.event_place],["Acara",d.event_agenda||d.event_name]].filter(([,v])=>String(v||"").trim());
     if(details.length) invitationBody += "\n\nRincian acara:\n"+details.map(([k,v])=>`${k}: ${String(v).trim()}`).join("\n");
     if(layout==="agenda") {
       const rows=String(d.event_agenda||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -305,5 +305,130 @@ enhanceLetterComposer = function enhanceLetterComposerWithLayouts(){
   form.addEventListener("keydown",e=>{const card=e.target.closest("[data-template-card]");if(card&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(e.target.closest("button"))return;applyInvitationReadyTemplate(card.dataset.templateCard)}});
   refreshLetterCanvas();
 };
+
+
+/* Two-stage invitation builder: choose a stationery layout, then edit the finished page. */
+const composeLetterBeforeTemplateEditor=composeLetter;
+composeLetter=function composeLetterWithEditableTemplate(d={}){
+  if(d.custom_letter_text)return String(d.custom_letter_text);
+  return composeLetterBeforeTemplateEditor(d);
+};
+const applyInvitationTemplateBeforeEditor=applyInvitationReadyTemplate;
+applyInvitationReadyTemplate=function applyInvitationTemplateAndOpenEditor(key){
+  letterDraft={...letterDraft,custom_letter_text:""};
+  applyInvitationTemplateBeforeEditor(key);
+  const form=$("#letter-form");
+  if(form){form.dataset.step="editor";setInvitationEditorMode(form);}
+};
+function setInvitationEditorMode(form){
+  form.dataset.step=form.dataset.step||"choose";
+  const choose=form.dataset.step!=="editor";
+  form.classList.toggle("template-step-choose",choose);
+  form.classList.toggle("template-step-editor",!choose);
+  const editor=form.querySelector(".template-editor-workspace");
+  if(editor)editor.hidden=choose;
+  const paperText=$("#letter-preview-text");
+  if(paperText){paperText.contentEditable=String(!choose);paperText.setAttribute("aria-label","Teks surat, klik untuk mengedit");paperText.classList.toggle("editable-letter-text",!choose);}
+}
+const letterComposerBeforeTwoStages=letterComposerModal;
+letterComposerModal=function letterComposerModalTwoStages(){
+  let html=letterComposerBeforeTwoStages();
+  html=html.replace("Gunakan tata letak ini","Pilih template ini");
+  html=html.replace("Sorot salah satu bentuk surat untuk melihat contoh lengkapnya; tekan “Pilih template ini” untuk memuatnya, lalu ubah isi surat sesuai kebutuhan.","Sorot tata letak di kiri untuk melihat contoh surat lengkap di kanan. Setelah cocok, pilih templatenya.");
+  return html;
+};
+const enhanceLetterComposerBeforeTwoStages=enhanceLetterComposer;
+enhanceLetterComposer=function enhanceLetterComposerTwoStages(){
+  enhanceLetterComposerBeforeTwoStages();
+  const form=$("#letter-form");if(!form)return;
+  form.dataset.step=letterDraft.composer_step==="editor"?"editor":"choose";
+  const picker=form.querySelector(".invitation-template-section");
+  const setup=form.querySelector(".page-setup-section");
+  const paperPanel=document.querySelector(".letter-preview-panel");
+  if(!form.querySelector(".template-editor-workspace")){
+    const workspace=document.createElement("section");workspace.className="template-editor-workspace";workspace.hidden=true;
+    workspace.innerHTML='<div class="template-editor-heading"><div><h3>Edit surat undangan</h3><p>Tekan teks pada kertas untuk mengubah isi. Perubahan tersimpan otomatis di perangkat ini.</p></div><button type="button" class="btn btn-outline" data-template-back>Ganti template</button></div><div class="template-paper-stage"></div><section class="template-assets"><h3>Penanda tangan, tanda tangan, dan stempel</h3><p class="help">Isi nama dan jabatan terlebih dahulu. Kolom unggah tanda tangan akan muncul untuk setiap orang. Geser gambar pada kertas; tarik sudutnya untuk mengubah ukuran.</p><div class="template-signers"></div><div class="template-stamp"></div></section><div class="template-editor-actions"></div>';
+    if(picker)picker.insertAdjacentElement("afterend",workspace);else form.prepend(workspace);
+  }
+  const workspace=form.querySelector(".template-editor-workspace");
+  if(paperPanel&&!workspace.querySelector(".letter-preview-panel"))workspace.querySelector(".template-paper-stage").append(paperPanel);
+  const sectionWithSigner=form.querySelector("#signer-fields")?.closest(".letter-form-section");
+  if(sectionWithSigner){
+    const count=sectionWithSigner.querySelector('[name="signer_count"]')?.closest(".form-field");
+    const signers=sectionWithSigner.querySelector("#signer-fields")?.parentElement;
+    const stamp=sectionWithSigner.querySelector("#stamp-file")?.closest(".letter-upload-field");
+    const manager=workspace.querySelector(".template-signers");
+    if(count&&count.parentElement!==manager)manager.append(count);
+    if(signers&&signers.parentElement!==manager)manager.append(signers);
+    const stampBox=workspace.querySelector(".template-stamp");if(stamp&&stamp.parentElement!==stampBox)stampBox.append(stamp);
+  }
+  const actions=form.querySelector(".letter-actions");if(actions&&actions.parentElement!==workspace.querySelector(".template-editor-actions"))workspace.querySelector(".template-editor-actions").append(actions);
+  // Legacy identity/recipient fields stay in the form for compatibility with saved drafts, but are not shown as a second form.
+  form.querySelectorAll(".letter-form-section").forEach(section=>{if(section!==setup&&section!==picker&&section!==workspace&&!section.contains(workspace))section.classList.add("template-legacy-fields");});
+  form.querySelectorAll(".template-legacy-fields [required]").forEach(el=>el.removeAttribute("required"));
+  const text=$("#letter-preview-text");if(text){text.contentEditable=String(form.dataset.step==="editor");text.setAttribute("aria-label","Teks surat, klik untuk mengedit");}
+  setInvitationEditorMode(form);
+  form.addEventListener("click",e=>{
+    if(e.target.closest("[data-template-back]")){form.dataset.step="choose";letterDraft.composer_step="choose";setInvitationEditorMode(form);queueLetterDraftSave();form.scrollIntoView({block:"start",behavior:"smooth"});}
+    if(e.target.closest('[data-action="load-invitation-template"]')){letterDraft.composer_step="editor";}
+  });
+  form.addEventListener("input",e=>{
+    const textNode=e.target.closest("#letter-preview-text");
+    if(textNode&&form.dataset.step==="editor"){
+      letterDraft.custom_letter_text=textNode.innerText.replace(/\r/g,"");
+      letterDraft.body=letterDraft.custom_letter_text;
+      letterDraft=readLetterForm();letterDraft.custom_letter_text=textNode.innerText.replace(/\r/g,"");
+      queueLetterDraftSave();return;
+    }
+    const card=e.target.closest(".signer-card");if(card)refreshSignatureUploadVisibility();
+  });
+  form.addEventListener("change",e=>{if(e.target.name==="paper_size"){letterDraft=readLetterForm();queueLetterDraftSave();}});
+  refreshSignatureUploadVisibility();
+  const oldUpdateLetterPreview=updateLetterPreview;
+  updateLetterPreview=function updateLetterPreviewWithEditableText(){
+    const active=$("#letter-form");
+    if(active?.dataset.step==="editor"){
+      letterDraft=readLetterForm();
+      const editor=$("#letter-preview-text");
+      if(editor){if(letterDraft.custom_letter_text)editor.innerText=letterDraft.custom_letter_text;else editor.textContent=composeLetter(letterDraft);}
+      refreshLetterCanvas();return;
+    }
+    oldUpdateLetterPreview();
+  };
+  const oldSaveLetterDraft=saveLetterDraft;
+  saveLetterDraft=async function saveEditedInvitation(){
+    const form=$("#letter-form"),editor=$("#letter-preview-text");
+    if(form?.dataset.step==="editor"&&editor){letterDraft=readLetterForm();letterDraft.custom_letter_text=editor.innerText.replace(/\r/g,"");letterDraft.body=letterDraft.custom_letter_text;}
+    return oldSaveLetterDraft();
+  };
+  const oldRefreshLetterCanvas=refreshLetterCanvas;
+  refreshLetterCanvas=function refreshLetterCanvasWithResizeHandles(){
+    oldRefreshLetterCanvas();
+    const paper=$("#letter-paper");if(!paper)return;
+    paper.querySelectorAll(".overlay-resize-handle").forEach(x=>x.remove());
+    paper.querySelectorAll(".letter-overlay:not([src=''])").forEach(img=>{
+      const kind=img.dataset.signatureIndex!==undefined?"signature_"+img.dataset.signatureIndex:"stamp";
+      const h=document.createElement("button");h.type="button";h.className="overlay-resize-handle";h.setAttribute("aria-label","Ubah ukuran gambar");h.dataset.resizeKind=kind;
+      h.style.left=(parseFloat(img.style.left)||50)+Math.min(22,(parseFloat(img.style.width)||18)/2)+"%";h.style.top=(parseFloat(img.style.top)||75)+2+"%";paper.append(h);
+    });
+  };
+  const paper=$("#letter-paper");
+  paper?.addEventListener("pointerdown",e=>{
+    const handle=e.target.closest(".overlay-resize-handle");if(!handle)return;
+    e.preventDefault();e.stopPropagation();const kind=handle.dataset.resizeKind,startX=e.clientX,box=paper.getBoundingClientRect();
+    const signerIndex=kind.startsWith("signature_")?Number(kind.split("_")[1]):-1;
+    const current=signerIndex>=0?Number(letterDraft.signers?.[signerIndex]?.w)||20:Number(letterDraft.stamp_w)||17;
+    const move=ev=>{const width=Math.max(4,Math.min(52,current+(ev.clientX-startX)/box.width*100));if(signerIndex>=0){letterDraft.signers[signerIndex].w=width;}else letterDraft.stamp_w=width;refreshLetterCanvas();};
+    const stop=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",stop);queueLetterDraftSave();};
+    window.addEventListener("pointermove",move);window.addEventListener("pointerup",stop,{once:true});
+  });
+};
+function refreshSignatureUploadVisibility(){
+  document.querySelectorAll(".signer-card").forEach(card=>{
+    const name=card.querySelector('[name^="signer_name_"]')?.value.trim();
+    const role=card.querySelector('[name^="signer_role_"]')?.value.trim();
+    const upload=card.querySelector(".form-field.full");if(upload){upload.classList.toggle("signature-upload-hidden",!(name&&role));}
+  });
+}
 
 start();
