@@ -102,3 +102,17 @@
 .signing-area .letter-overlay.signature-overlay{max-height:22%;}
 .signing-area #stamp-preview{max-height:82%;}
 @media(max-width:760px){.letter-form .field-label{font-size:14px}.letter-form input:not([type="file"]),.letter-form select,.letter-form textarea{font-size:14px}}
+/* Invitation letter layout templates */
+.letter-layout-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+.letter-layout-choice{min-width:0;min-height:86px;padding:13px;border:1px solid #d9e3dc;border-radius:11px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.letter-layout-choice:hover{border-color:#8daa99;box-shadow:0 5px 15px #173b3210}
+.letter-layout-choice.active{border:2px solid #245344;background:#f1f7f2;padding:12px}
+.letter-layout-choice b{display:block;color:#173b32;font-size:13px;margin-bottom:5px}
+.letter-layout-choice small{display:block;color:#52665a;font-size:12px;line-height:1.5}
+.invitation-template-section{border-color:#c7d8cc;background:linear-gradient(135deg,#f7faf7,#fff)}
+.invitation-template-section .field-label{font-size:13px}
+.invitation-template-section .help{font-size:12px;line-height:1.55}
+.layout-event-fields,.layout-agenda-fields{margin-top:13px;padding:13px;border:1px solid #dce6df;border-radius:10px;background:#f8fbf8}
+.layout-agenda-fields textarea{min-height:108px}
+[data-layout-fields][hidden]{display:none!important}
+@media(max-width:620px){.letter-layout-choices{grid-template-columns:1fr}.letter-layout-choice{min-height:0}}

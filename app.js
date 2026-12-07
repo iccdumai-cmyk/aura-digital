@@ -171,4 +171,70 @@ refreshLetterCanvas=function refreshLetterCanvas(){const paper=$('#letter-paper'
 startLetterImageDrag=function startLetterImageDrag(event){const image=event.target;if(!image.matches('.letter-overlay'))return;const area=image.closest('.signing-area')||$('#signature-previews');event.preventDefault();image.setPointerCapture(event.pointerId);const key=image.id==='stamp-preview'?'stamp':null,index=Number(image.dataset.signatureIndex),move=e=>{const r=area.getBoundingClientRect(),x=Math.max(1,Math.min(99,(e.clientX-r.left)/r.width*100)),y=Math.max(1,Math.min(99,(e.clientY-r.top)/r.height*100));image.style.left=x+'%';image.style.top=y+'%';if(key){letterDraft.stamp_x=x;letterDraft.stamp_y=y}else if(letterDraft.signers?.[index]){letterDraft.signers[index].x=x;letterDraft.signers[index].y=y}queueLetterDraftSave()},stop=()=>{image.removeEventListener('pointermove',move);image.removeEventListener('pointerup',stop);image.removeEventListener('pointercancel',stop)};image.addEventListener('pointermove',move);image.addEventListener('pointerup',stop);image.addEventListener('pointercancel',stop)};
 printLetterDocument=function printLetterDocument(input){const win=window.open('','_blank');if(!win){toast('Izinkan pop-up untuk mencetak dokumen.',true);return false}const d=typeof input==='string'?(parseStoredLetter(input)||null):input;if(!d)return printTextDocument('Surat AURA DIGITAL',String(input||''));const size=d.paper_size==='F4'?'F4':'A4',width=size==='F4'?'215.9':'210',height=size==='F4'?'330.2':'297',org=esc(d.org_name||'[NAMA ORGANISASI]'),base=composeLetter({...d,signers:[]}).split('\n'),signingAt=base.findIndex(x=>x==='Hormat kami,'),mainText=(signingAt>=0?base.slice(0,signingAt):base).join('\n').trim(),old=Array.isArray(d.signers)&&d.signers.length?d.signers:[{name:d.signer||'[Nama penanda tangan]',role:d.signer_role||'[Jabatan]',signature_data:d.signature_data||''}],signers=normalizedSigners(old,Math.max(1,Number(d.signer_count)||old.length)),signerHtml=signers.map((x,i)=>`<div class="signer" style="grid-row:${x.row};grid-column:${x.column};text-align:${x.align}"><span class="signer-role">${esc(x.role||'[Jabatan]')}</span><strong>${esc(x.name||'[Nama penanda tangan]')}</strong></div>`).join(''),signatureHtml=signers.map((x,i)=>x.signature_data?`<img class="print-overlay signature-overlay" alt="Tanda tangan ${i+1}" src="${x.signature_data}" style="left:${Number(x.x)||((x.column-.5)*20)}%;top:${Number(x.y)||((x.row-.5)*33.333)}%;width:${Number(x.w)||18}%">`:'').join(''),stamp=d.stamp_data?`<img class="print-overlay stamp" alt="Stempel" src="${d.stamp_data}" style="left:${Number(d.stamp_x)||50}%;top:${Number(d.stamp_y)||90}%;width:${Number(d.stamp_w)||17}%;opacity:${(Number(d.stamp_opacity)||82)/100}">`:'',bg=d.letterhead_data?`<img class="page-background" alt="" src="${d.letterhead_data}">`:'';const html=`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Surat ${esc(d.subject||'AURA DIGITAL')}</title><style>@page{size:${width}mm ${height}mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;color:#17251e;font:12pt/1.6 "Times New Roman",serif}.page-background{position:fixed;inset:0;width:${width}mm;height:${height}mm;object-fit:fill;z-index:0}.letter-content{position:relative;z-index:1;padding:27mm 23mm 24mm;min-height:100vh}.letter-copy{white-space:pre-wrap;overflow-wrap:anywhere;font:12pt/1.6 "Times New Roman",serif;margin:0}.closing-sign{position:relative;break-inside:avoid;page-break-inside:avoid;margin-top:5mm}.sign-head{margin-bottom:1mm}.sign-org{margin-bottom:2mm}.signer-grid{position:absolute;left:0;right:0;top:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);column-gap:2mm;row-gap:1mm}.signer{min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:1mm;text-align:center;font-size:12pt;overflow-wrap:anywhere}.signer-role,.signer strong{font-size:12pt}.signer strong{text-decoration:underline;text-underline-offset:2px}.signing-area{position:relative;width:100%;height:54mm;margin-top:1mm;break-inside:avoid;page-break-inside:avoid}.print-overlay{position:absolute;z-index:3;height:auto;max-height:42%;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}.signature-overlay{max-height:18%}.stamp{max-height:82%;mix-blend-mode:multiply}.letter-content{orphans:3;widows:3}</style></head><body>${bg}<main class="letter-content"><pre class="letter-copy">${esc(mainText)}</pre><section class="closing-sign"><div class="sign-head">Hormat kami,</div><div class="sign-org">${org}</div><div class="signing-area"><div class="signer-grid">${signerHtml}</div>${signatureHtml}${stamp}</div></section></main></body></html>`;win.document.write(html);win.document.close();setTimeout(()=>win.print(),700);return true};
 
+/* Invitation letter layout templates: four selectable compositions for the same letter data. */
+const LETTER_LAYOUTS = {
+  formal: {label:"Resmi standar", description:"Susunan surat resmi dengan isi undangan berupa paragraf."},
+  details: {label:"Rincian acara", description:"Hari/tanggal, waktu, tempat, dan nama acara ditata per baris."},
+  agenda: {label:"Dengan agenda", description:"Rincian acara disertai susunan agenda bernomor."},
+  recipients: {label:"Beberapa tujuan", description:"Blok tujuan menampilkan beberapa baris penerima dalam satu surat."}
+};
+const composeLetterWithoutLayout = composeLetter;
+composeLetter = function composeLetterWithInvitationLayout(d={}) {
+  if ((d.document_type||"Surat undangan") !== "Surat undangan") return composeLetterWithoutLayout(d);
+  const layout = LETTER_LAYOUTS[d.letter_layout] ? d.letter_layout : "formal";
+  const org=String(d.org_name||"").trim(),place=String(d.place||"").trim(),date=String(d.date||"").trim(),number=String(d.doc_number||"").trim(),attachment=String(d.attachment||"").trim(),subject=String(d.subject||"").trim(),body=String(d.body||"").trim(),closing=String(d.closing||"").trim();
+  const recipientLines=letterRecipientLines(d).map(x=>x.trim()).filter(Boolean);
+  const signers=Array.isArray(d.signers)&&d.signers.length?d.signers:[{name:d.signer||"[Nama penandatangan]",role:d.signer_role||"[Jabatan]"}];
+  let invitationBody=body||"[Tuliskan maksud surat undangan di sini.]";
+  if (layout==="details" || layout==="agenda") {
+    const details=[["Nama acara",d.event_name],["Hari/tanggal",d.event_day],["Waktu",d.event_time],["Tempat",d.event_place]].filter(([,v])=>String(v||"").trim());
+    if(details.length) invitationBody += "\n\nRincian acara:\n"+details.map(([k,v])=>`${k}: ${String(v).trim()}`).join("\n");
+    if(layout==="agenda") {
+      const rows=String(d.event_agenda||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+      if(rows.length) invitationBody += "\n\nSusunan acara:\n"+rows.map((x,i)=>`${i+1}. ${x}`).join("\n");
+    }
+  }
+  const recipientBlock = layout==="recipients" ? ["Kepada Yth.",...(recipientLines.length?recipientLines:["[nama penerima]"]),"di tempat"] : ["Kepada Yth.",...(recipientLines.length?recipientLines:["[tujuan surat]"])];
+  return [d.letterhead_data?"":org||"[NAMA ORGANISASI]","",[place,date].filter(Boolean).join(", ")||"[TEMPAT, TANGGAL]","",`Nomor: ${number||"[nomor surat]"}`,`Lampiran: ${attachment||"-"}`,`Perihal: ${subject||"[perihal surat]"}`,"",...recipientBlock,"","Dengan hormat,","",invitationBody,"",closing||"Demikian surat ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.","","Hormat kami,",org||"[NAMA ORGANISASI]","",...signers.flatMap(x=>[x.name||"[Nama penandatangan]",x.role||"[Jabatan]",""])].join("\n").trimEnd();
+};
+const newLetterDraftBase = newLetterDraft;
+newLetterDraft = function newLetterDraftWithLayout(){
+  const d = newLetterDraftBase();
+  return {...d,letter_layout:"formal",event_name:"",event_day:"",event_time:"",event_place:"",event_agenda:""};
+};
+const letterComposerModalWithoutLayout = letterComposerModal;
+letterComposerModal = function letterComposerModalWithLayouts(){
+  let html=letterComposerModalWithoutLayout();
+  const picker=`<div class="letter-form-section invitation-template-section"><h3>Tata letak surat undangan</h3><p class="help">Pilih susunan halaman. Data surat yang sudah diisi tetap tersimpan saat Bos berpindah template.</p><div class="form-grid"><label class="form-field full"><span class="field-label">Template tata letak</span><select name="letter_layout">${Object.entries(LETTER_LAYOUTS).map(([key,t])=>`<option value="${key}" ${((letterDraft.letter_layout||"formal")===key)?"selected":""}>${t.label}</option>`).join("")}</select><small id="letter-layout-description" class="help">${LETTER_LAYOUTS[letterDraft.letter_layout||"formal"].description}</small></label></div><div class="letter-layout-choices">${Object.entries(LETTER_LAYOUTS).map(([key,t])=>`<div class="letter-layout-choice ${((letterDraft.letter_layout||"formal")===key)?"active":""}" data-layout-choice="${key}"><b>${t.label}</b><small>${t.description}</small></div>`).join("")}</div><div class="layout-event-fields" data-layout-fields="details"><div class="form-grid"><label class="form-field"><span class="field-label">Nama acara</span><input name="event_name" placeholder="Contoh: Rapat Kerja Organisasi" value="${esc(letterDraft.event_name||"")}"></label><label class="form-field"><span class="field-label">Hari/tanggal acara</span><input name="event_day" placeholder="Contoh: Sabtu, 12 Desember 2026" value="${esc(letterDraft.event_day||"")}"></label><label class="form-field"><span class="field-label">Waktu acara</span><input name="event_time" placeholder="Contoh: Pukul 09.00 WIB" value="${esc(letterDraft.event_time||"")}"></label><label class="form-field"><span class="field-label">Tempat acara</span><input name="event_place" placeholder="Nama tempat dan alamat" value="${esc(letterDraft.event_place||"")}"></label></div></div><div class="layout-agenda-fields" data-layout-fields="agenda"><label class="form-field"><span class="field-label">Susunan acara</span><textarea name="event_agenda" placeholder="09.00 — Pembukaan\n09.15 — Sambutan\n10.00 — Acara inti">${esc(letterDraft.event_agenda||"")}</textarea><small class="help">Tulis satu agenda per baris. Urutan akan diberi nomor otomatis.</small></label></div></div>`;
+  html=html.replace('</div><div class="letter-form-section"><div class="letter-section-head"><h3>1. Identitas surat',`</div>${picker}<div class="letter-form-section"><div class="letter-section-head"><h3>1. Identitas surat`);
+  return html;
+};
+const readLetterFormWithoutLayout = readLetterForm;
+readLetterForm = function readLetterFormWithLayouts(){
+  const d=readLetterFormWithoutLayout();
+  return {...d,letter_layout:d.letter_layout||letterDraft.letter_layout||"formal",event_name:d.event_name||"",event_day:d.event_day||"",event_time:d.event_time||"",event_place:d.event_place||"",event_agenda:d.event_agenda||""};
+};
+const refreshLetterCanvasWithoutLayout = refreshLetterCanvas;
+refreshLetterCanvas = function refreshLetterCanvasWithLayout(){
+  refreshLetterCanvasWithoutLayout();
+  const form=$("#letter-form"); if(!form)return;
+  const layout=form.elements.letter_layout?.value||letterDraft.letter_layout||"formal";
+  form.querySelector(".invitation-template-section")?.classList.toggle("hidden",(form.elements.document_type?.value||"Surat undangan")!=="Surat undangan");
+  form.querySelectorAll("[data-layout-fields]").forEach(el=>el.hidden=!(layout==="agenda"?el.dataset.layoutFields==="details"||el.dataset.layoutFields==="agenda":layout==="details"?el.dataset.layoutFields==="details":false));
+  form.querySelectorAll("[data-layout-choice]").forEach(el=>el.classList.toggle("active",el.dataset.layoutChoice===layout));
+  const description=$("#letter-layout-description"); if(description)description.textContent=LETTER_LAYOUTS[layout]?.description||LETTER_LAYOUTS.formal.description;
+};
+const enhanceLetterComposerWithoutLayouts = enhanceLetterComposer;
+enhanceLetterComposer = function enhanceLetterComposerWithLayouts(){
+  enhanceLetterComposerWithoutLayouts();
+  const form=$("#letter-form"); if(!form)return;
+  form.addEventListener("change",e=>{
+    if(e.target.name==="letter_layout") {letterDraft=readLetterForm();updateLetterPreview();queueLetterDraftSave();}
+    else if(e.target.name==="document_type") {letterDraft=readLetterForm();refreshLetterCanvas();updateLetterPreview();queueLetterDraftSave();}
+  });
+  form.addEventListener("input",e=>{if((e.target.name||"").startsWith("event_")){letterDraft=readLetterForm();updateLetterPreview();queueLetterDraftSave();}});
+  form.addEventListener("click",e=>{const choice=e.target.closest("[data-layout-choice]");if(choice){const select=form.elements.letter_layout;if(select){select.value=choice.dataset.layoutChoice;letterDraft=readLetterForm();updateLetterPreview();queueLetterDraftSave();}}});
+  refreshLetterCanvas();
+};
+
 start();
