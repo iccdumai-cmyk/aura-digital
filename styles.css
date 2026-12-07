@@ -324,3 +324,5 @@ body:has(.letter-fullscreen){overflow:hidden}
 .clean-letter-paper .editable-letter-text .signature-layout-table td{line-height:1.25!important}
 
 .invitation-example-paper{line-height:1.25!important}.invitation-example-paper table,.invitation-example-paper td{line-height:1.25!important}
+
+.signer-row-head,.stamp-row-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}.signer-delete-button{color:#8c2f2f!important;border-color:#dfc2c2!important}.signer-upload{width:max-content!important}.signer-adjustments{display:grid!important;gap:6px!important;margin-top:6px!important}.signer-adjustments label{display:grid!important;grid-template-columns:120px minmax(80px,1fr) 42px!important;align-items:center!important;gap:8px!important;font-size:12px!important;font-weight:600!important}.signer-adjustments input[type=range]{width:100%!important;min-width:0!important}.signer-adjustments output{font-size:12px!important;color:#234a39!important;text-align:right!important}.stamp-row-head{width:100%!important}
