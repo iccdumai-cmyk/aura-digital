@@ -318,7 +318,15 @@ applyInvitationReadyTemplate=function applyInvitationTemplateAndOpenEditor(key){
   letterDraft={...letterDraft,custom_letter_text:""};
   applyInvitationTemplateBeforeEditor(key);
   const form=$("#letter-form");
-  if(form){form.dataset.step="editor";setInvitationEditorMode(form);}
+  if(form){
+    letterDraft.body=String(letterDraft.body||"").replace(/^\s*Dengan hormat,\s*/i,"");
+    letterDraft.event_day=letterDraft.event_day||"[Hari/Tanggal]";
+    letterDraft.event_time=letterDraft.event_time||"[Waktu]";
+    letterDraft.event_place=letterDraft.event_place||"[Tempat]";
+    letterDraft.event_agenda=letterDraft.event_agenda||"[Acara]";
+    ["body","event_day","event_time","event_place","event_agenda"].forEach(name=>{if(form.elements[name])form.elements[name].value=letterDraft[name]||""});
+    updateLetterPreview();form.dataset.step="editor";letterDraft.composer_step="editor";setInvitationEditorMode(form);queueLetterDraftSave();
+  }
 };
 function setInvitationEditorMode(form){
   form.dataset.step=form.dataset.step||"choose";
