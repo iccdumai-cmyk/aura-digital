@@ -392,7 +392,7 @@ enhanceLetterComposer=function enhanceLetterComposerTwoStages(){
       queueLetterDraftSave();return;
     }
     const card=e.target.closest(".signer-card");if(card)refreshSignatureUploadVisibility();
-  });
+  },true);
   form.addEventListener("change",e=>{if(e.target.name==="paper_size"){letterDraft=readLetterForm();queueLetterDraftSave();}});
   refreshSignatureUploadVisibility();
   const oldUpdateLetterPreview=updateLetterPreview;
@@ -441,5 +441,19 @@ function refreshSignatureUploadVisibility(){
     const upload=card.querySelector(".form-field.full");if(upload){upload.classList.toggle("signature-upload-hidden",!(name&&role));}
   });
 }
+
+
+const renderModalBeforeLetterScreen=renderModal;
+renderModal=function renderModalWithFullScreenLetter(){
+  if(modalMode!=="letter")return renderModalBeforeLetterScreen();
+  return `<div class="letter-fullscreen" role="region" aria-label="Ruang kerja surat">
+    <header class="letter-fullscreen-header">
+      <div class="letter-fullscreen-brand"><span class="brand-mark">A</span><div><strong>AURA DIGITAL</strong><small>ADMINISTRASI SURAT</small></div></div>
+      <div class="letter-fullscreen-title"><h1>Buat surat lengkap</h1><p>Pilih template, edit langsung di lembar surat, lalu simpan atau cetak.</p></div>
+      <button class="btn btn-outline letter-fullscreen-close" data-action="close-modal">Tutup ruang surat</button>
+    </header>
+    <main class="letter-fullscreen-body">${letterComposerModal()}</main>
+  </div>`;
+};
 
 start();

@@ -188,3 +188,29 @@
 .template-step-choose .invitation-template-section{grid-template-columns:minmax(210px,.72fr) minmax(0,1.28fr)}
 
 .letter-layout.template-focused-layout{grid-template-columns:minmax(0,1fr)}
+
+
+/* Full-page letter workspace replaces the small dialog window. */
+.letter-fullscreen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:#f4f7f4;color:#14251f;overflow:hidden}
+.letter-fullscreen-header{flex:none;display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:20px;align-items:center;padding:14px 28px;background:#fff;border-bottom:1px solid #d7e0d9;box-shadow:0 2px 8px #10231f08}
+.letter-fullscreen-brand{display:flex;align-items:center;gap:10px;color:#173b32}
+.letter-fullscreen-brand .brand-mark{flex:none}
+.letter-fullscreen-brand strong{display:block;font:800 13px Manrope;letter-spacing:.1em}
+.letter-fullscreen-brand small{display:block;margin-top:3px;color:#53665a;font-size:12px;letter-spacing:.1em}
+.letter-fullscreen-title h1{margin:0;color:#14251f;font:800 20px Manrope}
+.letter-fullscreen-title p{margin:4px 0 0;color:#536258;font-size:12px}
+.letter-fullscreen-close{white-space:nowrap}
+.letter-fullscreen-body{flex:1;min-height:0;overflow:auto;padding:22px clamp(16px,3vw,48px) 42px}
+.letter-fullscreen-body>.letter-layout{width:100%;max-width:1500px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+.letter-fullscreen-body .letter-form{width:100%;max-width:none}
+.letter-fullscreen-body .template-step-choose .page-setup-section,.letter-fullscreen-body .template-step-choose .invitation-template-section{width:100%}
+.letter-fullscreen-body .template-step-choose .invitation-template-section{grid-template-columns:minmax(260px,.7fr) minmax(0,1.3fr);padding:22px}
+.letter-fullscreen-body .invitation-example-wrap{position:sticky;top:12px}
+.letter-fullscreen-body .invitation-example-paper{max-height:calc(100vh - 400px);min-height:480px}
+.letter-fullscreen-body .template-editor-heading,.letter-fullscreen-body .template-assets{width:100%}
+.letter-fullscreen-body .template-paper-stage{max-width:920px}
+.letter-fullscreen-body .template-editor-workspace .letter-paper{width:min(100%,850px);margin:0 auto}
+.letter-fullscreen-body #letter-preview-text[contenteditable="true"]{cursor:text;user-select:text;-webkit-user-select:text;touch-action:auto}
+.letter-fullscreen-body #letter-preview-text[contenteditable="true"]:focus{outline:2px solid #c5a76b;outline-offset:5px;border-radius:2px}
+body:has(.letter-fullscreen){overflow:hidden}
+@media(max-width:760px){.letter-fullscreen-header{grid-template-columns:1fr auto;gap:8px;padding:11px 14px}.letter-fullscreen-brand{display:none}.letter-fullscreen-title h1{font-size:17px}.letter-fullscreen-body{padding:12px}.letter-fullscreen-body .template-step-choose .invitation-template-section{grid-template-columns:1fr;padding:14px}.letter-fullscreen-body .template-step-choose .invitation-template-section>.letter-layout-choices,.letter-fullscreen-body .template-step-choose .invitation-template-section>.invitation-example-wrap{grid-column:1;grid-row:auto;position:static}.letter-fullscreen-body .invitation-example-paper{max-height:500px;min-height:0}.letter-fullscreen-close{padding:8px 10px}}
