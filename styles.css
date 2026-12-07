@@ -214,3 +214,17 @@
 .letter-fullscreen-body #letter-preview-text[contenteditable="true"]:focus{outline:2px solid #c5a76b;outline-offset:5px;border-radius:2px}
 body:has(.letter-fullscreen){overflow:hidden}
 @media(max-width:760px){.letter-fullscreen-header{grid-template-columns:1fr auto;gap:8px;padding:11px 14px}.letter-fullscreen-brand{display:none}.letter-fullscreen-title h1{font-size:17px}.letter-fullscreen-body{padding:12px}.letter-fullscreen-body .template-step-choose .invitation-template-section{grid-template-columns:1fr;padding:14px}.letter-fullscreen-body .template-step-choose .invitation-template-section>.letter-layout-choices,.letter-fullscreen-body .template-step-choose .invitation-template-section>.invitation-example-wrap{grid-column:1;grid-row:auto;position:static}.letter-fullscreen-body .invitation-example-paper{max-height:500px;min-height:0}.letter-fullscreen-close{padding:8px 10px}}
+
+/* Editable invitation tables and in-place signature area. */
+#letter-preview-text[contenteditable="true"]{white-space:normal!important;overflow-wrap:anywhere;min-height:100%;outline-offset:5px;cursor:text}
+#letter-preview-text .letter-line{min-height:1.6em;white-space:pre-wrap;overflow-wrap:anywhere}
+#letter-preview-text .letter-info-table,#letter-preview-text .letter-event-table{width:100%;border-collapse:collapse;margin:4px 0 10px;table-layout:fixed;color:#17251e;font:12px/1.6 "Times New Roman",serif}
+#letter-preview-text .letter-info-table td,#letter-preview-text .letter-event-table td{border:0;padding:1px 5px 1px 0;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
+#letter-preview-text .letter-info-table td:first-child,#letter-preview-text .letter-event-table td:first-child{width:135px;font-weight:600}
+#letter-preview-text .letter-info-table td:nth-child(2),#letter-preview-text .letter-event-table td:nth-child(2){width:18px;text-align:center}
+#letter-preview-text .letter-signature-space{height:66px;min-height:66px;max-width:260px}
+.template-signers .signer-card[hidden],.template-signers #signer-fields[hidden],.template-signers .form-field[hidden]{display:none!important}
+.template-signers .template-asset-upload{margin-top:12px}
+.template-signers .signature-direct-help{margin:0 0 10px;padding:10px 12px;border-left:4px solid #b39453;border-radius:6px;background:#f5f0e3;color:#33483b}
+.template-signers .template-asset-upload .asset-upload{margin:7px 0}
+@media print{#letter-preview-text .letter-info-table,#letter-preview-text .letter-event-table{break-inside:avoid;page-break-inside:avoid}#letter-preview-text .letter-signature-space{height:20mm;min-height:20mm}}

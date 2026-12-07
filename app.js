@@ -456,4 +456,89 @@ renderModal=function renderModalWithFullScreenLetter(){
   </div>`;
 };
 
+function editableLetterEscape(value){return String(value||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\"/g,"&quot;").replace(/'/g,"&#39;")}
+function sanitizeEditableLetterHtml(html){const template=document.createElement("template");template.innerHTML=String(html||"");const allowed=new Set(["DIV","P","BR","TABLE","TBODY","TR","TD","STRONG","B","EM","I","U","SPAN"]),classes=new Set(["letter-line","letter-info-table","letter-event-table","letter-signature-space"]);template.content.querySelectorAll("*").forEach(el=>{if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);return}Array.from(el.attributes).forEach(a=>{if(a.name==="class"){const keep=a.value.split(/\s+/).filter(x=>classes.has(x));if(keep.length)el.className=keep.join(" ");else el.removeAttribute("class")}else if(!["colspan","rowspan"].includes(a.name))el.removeAttribute(a.name)})});return template.innerHTML}
+function editableLetterMarkup(source){
+  const lines=String(source||"").replace(/\r/g,"").split("\n"),out=[];
+  const cell=value=>`<td>${editableLetterEscape(value)}</td>`;
+  for(let i=0;i<lines.length;){
+    const meta=lines[i].match(/^(Nomor|Lampiran|Perihal)\s*:\s*(.*)$/i);
+    if(meta){
+      const rows=[];
+      while(i<lines.length){const m=lines[i].match(/^(Nomor|Lampiran|Perihal)\s*:\s*(.*)$/i);if(!m)break;rows.push(`<tr>${cell(m[1])}${cell(":")}${cell(m[2])}</tr>`);i++}
+      out.push(`<table class="letter-info-table" aria-label="Identitas surat"><tbody>${rows.join("")}</tbody></table>`);continue;
+    }
+    if(/^Rincian acara\s*:?$/i.test(lines[i].trim())){
+      i++;const rows=[];
+      while(i<lines.length){const m=lines[i].match(/^\s*(Hari\/?Tanggal|Waktu|Tempat|Acara)\s*:\s*(.*)$/i);if(!m)break;const label=m[1].replace(/^Hari\/?Tanggal$/i,"Hari/Tanggal");rows.push(`<tr>${cell(label)}${cell(":")}${cell(m[2])}</tr>`);i++}
+      if(rows.length)out.push(`<table class="letter-event-table" aria-label="Rincian acara"><tbody>${rows.join("")}</tbody></table>`);else out.push('<div class="letter-line"><br></div>');continue;
+    }
+    if(lines[i]===""&&/^Hormat kami,?$/i.test(String(lines[i-2]||"").trim()))out.push('<div class="letter-signature-space"><br></div>');
+    else out.push(lines[i]===""?'<div class="letter-line"><br></div>':`<div class="letter-line">${editableLetterEscape(lines[i])}</div>`);i++;
+  }
+  return out.join("");
+}
+function plainLetterTextFromHtml(html){const box=document.createElement("div");box.innerHTML=String(html||"");return (box.innerText||box.textContent||"").replace(/\u00a0/g," ").replace(/\r/g,"")}
+function ensureRichLetterEditor(){
+  const form=$("#letter-form"),old=$("#letter-preview-text");if(!form||!old)return;
+  if(old.tagName!=="DIV"){const next=document.createElement("div");next.id=old.id;next.className=old.className;next.setAttribute("aria-label","Teks surat, klik untuk mengedit");old.replaceWith(next)}
+  const editor=$("#letter-preview-text");editor.contentEditable=String(form.dataset.step==="editor");
+  if(form.dataset.step!=="editor")return;
+  if(letterDraft.custom_letter_html)editor.innerHTML=sanitizeEditableLetterHtml(letterDraft.custom_letter_html);
+  else {const base=letterDraft.custom_letter_text||composeLetter(letterDraft);editor.innerHTML=editableLetterMarkup(base);letterDraft.custom_letter_html=editor.innerHTML}
+  editor.classList.add("editable-letter-text");
+}
+const setInvitationEditorModeBeforeRich=setInvitationEditorMode;
+setInvitationEditorMode=function setInvitationEditorModeWithRichText(form){setInvitationEditorModeBeforeRich(form);ensureRichLetterEditor()};
+const applyInvitationTemplateBeforeRich=applyInvitationReadyTemplate;
+applyInvitationReadyTemplate=function applyInvitationTemplateWithRichText(key){letterDraft.custom_letter_html="";letterDraft.custom_letter_text="";applyInvitationTemplateBeforeRich(key);const form=$("#letter-form");if(form){form.dataset.step="editor";letterDraft.composer_step="editor";ensureRichLetterEditor();queueLetterDraftSave()}};
+const enhanceLetterComposerBeforeRich=enhanceLetterComposer;
+enhanceLetterComposer=function enhanceLetterComposerWithRichText(){
+  enhanceLetterComposerBeforeRich();const form=$("#letter-form");if(!form)return;
+  ensureRichLetterEditor();
+  const manager=form.querySelector(".template-signers");
+  const genericUpload=Array.from(form.querySelectorAll(".letter-upload-field")).find(x=>x.querySelector("#signature-file"));
+  if(manager&&genericUpload&&genericUpload.parentElement!==manager){genericUpload.classList.add("template-asset-upload");manager.append(genericUpload)}
+  const stampInputs=Array.from(form.querySelectorAll("#stamp-file")),visibleStamp=stampInputs[stampInputs.length-1];
+  if(visibleStamp&&!visibleStamp.dataset.directAssetBound){visibleStamp.dataset.directAssetBound="1";visibleStamp.addEventListener("change",()=>handleLetterImage("stamp",visibleStamp.files?.[0]))}
+  const count=form.querySelector('[name="signer_count"]')?.closest(".form-field");if(count)count.hidden=true;
+  const signerContainer=form.querySelector("#signer-fields");if(signerContainer)signerContainer.hidden=true;
+  form.querySelectorAll(".signer-card").forEach(card=>card.hidden=true);
+  const separateStamp=Array.from(form.querySelectorAll(".letter-upload-field")).find(x=>x!==genericUpload&&x.querySelector("#stamp-file"));if(separateStamp)separateStamp.hidden=true;
+  if(manager){let help=manager.querySelector(".signature-direct-help");if(!help){help=document.createElement("p");help.className="help signature-direct-help";help.textContent="Isi nama dan jabatan langsung pada area tanda tangan di lembar surat. Unggah gambar tanda tangan dan stempel di sini.";manager.prepend(help)}}
+  const editor=$("#letter-preview-text");if(editor&&!editor.dataset.richInputBound){editor.dataset.richInputBound="1";editor.addEventListener("input",()=>{letterDraft=readLetterForm();letterDraft.custom_letter_html=editor.innerHTML;letterDraft.custom_letter_text=plainLetterTextFromHtml(editor.innerHTML);letterDraft.body=letterDraft.custom_letter_text;queueLetterDraftSave()})}
+};
+const updateLetterPreviewBeforeRich=updateLetterPreview;
+updateLetterPreview=function updateLetterPreviewWithRichText(){
+  const form=$("#letter-form"),editor=$("#letter-preview-text");
+  if(form?.dataset.step==="editor"&&editor){
+    const focused=document.activeElement===editor;
+    const liveHtml=editor.innerHTML;
+    letterDraft=readLetterForm();
+    if(focused){letterDraft.custom_letter_html=liveHtml;letterDraft.custom_letter_text=plainLetterTextFromHtml(liveHtml);letterDraft.body=letterDraft.custom_letter_text}
+    else if(letterDraft.custom_letter_html){const safe=sanitizeEditableLetterHtml(letterDraft.custom_letter_html);if(editor.innerHTML!==safe)editor.innerHTML=safe}
+    else {editor.innerHTML=editableLetterMarkup(letterDraft.custom_letter_text||composeLetter(letterDraft));letterDraft.custom_letter_html=editor.innerHTML}
+    refreshLetterCanvas();return;
+  }
+  updateLetterPreviewBeforeRich();
+};
+const saveLetterDraftBeforeRich=saveLetterDraft;
+saveLetterDraft=async function saveLetterDraftWithRichText(){const editor=$("#letter-preview-text"),form=$("#letter-form");if(form?.dataset.step==="editor"&&editor){letterDraft=readLetterForm();letterDraft.custom_letter_html=editor.innerHTML;letterDraft.custom_letter_text=plainLetterTextFromHtml(editor.innerHTML);letterDraft.body=letterDraft.custom_letter_text}return saveLetterDraftBeforeRich()};
+const composeLetterBeforeRich=composeLetter;
+composeLetter=function composeLetterWithRichText(d={}){if(d.custom_letter_text)return String(d.custom_letter_text);return composeLetterBeforeRich(d)};
+const refreshLetterCanvasBeforeRich=refreshLetterCanvas;
+refreshLetterCanvas=function refreshLetterCanvasWithDirectSignature(){if(letterDraft.signature_data){letterDraft.signers=Array.isArray(letterDraft.signers)?letterDraft.signers:[{}];letterDraft.signers[0]={...letterDraft.signers[0],signature_data:letterDraft.signature_data}}refreshLetterCanvasBeforeRich()};
+const printLetterBeforeRich=printLetterDocument;
+printLetterDocument=function printLetterRichDocument(input){
+  const d=typeof input==="string"?(parseStoredLetter(input)||null):input;
+  if(!d?.custom_letter_html)return printLetterBeforeRich(input);
+  const win=window.open("","_blank");if(!win){toast("Izinkan pop-up untuk mencetak dokumen.",true);return false}
+  const size=d.paper_size==="F4"?"F4":"A4",width=size==="F4"?"215.9":"210",height=size==="F4"?"330.2":"297";
+  const source=document.createElement("div");source.innerHTML=sanitizeEditableLetterHtml(d.custom_letter_html);
+  source.querySelectorAll("script,style,iframe,object,embed,link,meta").forEach(x=>x.remove());source.querySelectorAll("*").forEach(el=>{Array.from(el.attributes).forEach(a=>{if(!["class","colspan","rowspan"].includes(a.name))el.removeAttribute(a.name)})});
+  const bg=d.letterhead_data?`<img class="page-background" alt="" src="${d.letterhead_data}">`:"";
+  const sig=d.signature_data?`<img class="print-overlay signature" alt="Tanda tangan" src="${d.signature_data}" style="left:${Number(d.signature_x)||50}%;top:${Number(d.signature_y)||87}%;width:${Number(d.signature_w)||19}%">`:"";
+  const stamp=d.stamp_data?`<img class="print-overlay stamp" alt="Stempel" src="${d.stamp_data}" style="left:${Number(d.stamp_x)||50}%;top:${Number(d.stamp_y)||87}%;width:${Number(d.stamp_w)||17}%;opacity:${(Number(d.stamp_opacity)||82)/100}">`:"";
+  win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Surat ${editableLetterEscape(d.subject||"AURA DIGITAL")}</title><style>@page{size:${width}mm ${height}mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;color:#17251e;font:12pt/1.6 "Times New Roman",serif}.page-background{position:fixed;inset:0;width:${width}mm;height:${height}mm;object-fit:fill;z-index:0}.letter-content{position:relative;z-index:1;padding:27mm 23mm 24mm;min-height:100vh}.letter-editable-document{position:relative;z-index:1}.letter-line{min-height:1.6em;white-space:pre-wrap;overflow-wrap:anywhere}.letter-info-table,.letter-event-table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;break-inside:avoid;page-break-inside:avoid}.letter-info-table td,.letter-event-table td{border:0;padding:0 2mm 0 0;vertical-align:top}.letter-info-table td:first-child,.letter-event-table td:first-child{width:27mm;white-space:nowrap}.letter-info-table td:nth-child(2),.letter-event-table td:nth-child(2){width:5mm}.print-overlay{position:fixed;z-index:4;height:auto;max-height:20%;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}.stamp{max-height:36%;mix-blend-mode:multiply}</style></head><body>${bg}<main class="letter-content"><div class="letter-editable-document">${source.innerHTML}</div>${sig}${stamp}</main><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);win.document.close();return true;
+};
 start();
