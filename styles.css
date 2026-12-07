@@ -227,4 +227,8 @@ body:has(.letter-fullscreen){overflow:hidden}
 .template-signers .template-asset-upload{margin-top:12px}
 .template-signers .signature-direct-help{margin:0 0 10px;padding:10px 12px;border-left:4px solid #b39453;border-radius:6px;background:#f5f0e3;color:#33483b}
 .template-signers .template-asset-upload .asset-upload{margin:7px 0}
+.direct-signature-assets{display:grid;gap:9px;margin-top:12px}
+.direct-signature-assets .asset-upload{justify-content:space-between;flex-wrap:wrap}
+.direct-signature-assets .upload-btn{flex:none}
+.direct-signature-assets .stamp-transparency{margin-top:8px}
 @media print{#letter-preview-text .letter-info-table,#letter-preview-text .letter-event-table{break-inside:avoid;page-break-inside:avoid}#letter-preview-text .letter-signature-space{height:20mm;min-height:20mm}}
