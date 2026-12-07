@@ -164,7 +164,7 @@
 .template-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;border:1px solid #cbd8ce;border-radius:12px;background:#f7faf7}
 .template-editor-heading h3,.template-assets h3{margin:0 0 5px;color:#173b32;font-size:16px}
 .template-editor-heading p,.template-assets>p{margin:0;color:#405449;font-size:12px;line-height:1.55}
-.template-paper-stage{display:grid;grid-template-columns:minmax(270px,320px) minmax(0,850px);gap:20px;align-items:start;justify-content:center;width:100%;max-width:1240px;margin:0 auto}
+.template-paper-stage{display:grid;grid-template-columns:minmax(260px,300px) minmax(0,850px);gap:24px;align-items:start;justify-content:center;width:100%;max-width:1200px;margin:0 auto;min-width:0}
 .template-editor-workspace .letter-preview-head{align-items:center}
 .template-editor-workspace .letter-preview-head p{display:none}
 .template-editor-workspace .letter-paper{max-height:none;min-height:0;width:100%;aspect-ratio:210/297;overflow:hidden!important;padding:7% 8%;box-shadow:0 8px 28px #10231f18}
@@ -235,10 +235,10 @@ body:has(.letter-fullscreen){overflow:hidden}
 @media print{#letter-preview-text .letter-info-table,#letter-preview-text .letter-event-table{break-inside:avoid;page-break-inside:avoid}#letter-preview-text .letter-signature-space{height:20mm;min-height:20mm}}
 
 /* Full-page letter editor tools, signature layout inserts, and safe text margins */
-.letter-edit-tools{position:sticky;top:12px;align-self:start;display:grid;gap:12px;margin:0;padding:16px;border:1.5px solid #cbd6ce;border-radius:12px;background:#f8faf8;box-shadow:0 8px 24px #10231f10;z-index:8}
+.letter-edit-tools{position:sticky;top:12px;align-self:start;display:grid;gap:12px;width:100%;min-width:0;margin:0;padding:14px;border:1.5px solid #cbd6ce;border-radius:12px;background:#f8faf8;box-shadow:0 8px 24px #10231f10;z-index:8}
 .edit-tools-head h3{margin:0;color:#173b32;font:700 15px Manrope}
 .edit-tools-head p{margin:4px 0 0;color:#526259;font-size:12px;line-height:1.5}
-.safe-margin-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.safe-margin-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:end;min-width:0}
 .safe-margin-controls label{display:grid;gap:6px;color:#20372c;font-size:12px;font-weight:700}
 .mm-control{display:flex;align-items:center;gap:8px}
 .mm-control input{max-width:140px;min-height:42px;font-size:14px!important}
@@ -248,10 +248,10 @@ body:has(.letter-fullscreen){overflow:hidden}
 .letter-format-toolbar button{min-height:38px;min-width:40px;padding:7px 10px;border:1px solid #d7e0d9;border-radius:7px;background:#fff;color:#20372c;font-size:12px;font-weight:700}
 .letter-format-toolbar button:hover{border-color:#8da995;background:#f1f7f2}
 .toolbar-divider{height:25px;border-left:1px solid #d7e0d9;margin:0 3px}
-.signature-layout-inserter{display:grid;grid-template-columns:minmax(160px,1fr) minmax(190px,1.3fr) auto;gap:8px;align-items:center}
+.signature-layout-inserter{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch;min-width:0}
 .signature-layout-inserter label{font-size:12px;font-weight:800;color:#20372c}
 .signature-layout-inserter select{min-height:42px;font-size:13px}
-.signature-layout-inserter .btn{min-height:42px;white-space:nowrap}
+.signature-layout-inserter .btn{min-height:42px;width:100%;white-space:normal}
 .signature-layout-inserter>small{grid-column:1/-1}
 .letter-safe-guide{position:absolute;left:7%;right:7%;height:0;border-top:2px dashed #b24d3d;z-index:5;pointer-events:none}
 .letter-safe-guide span{position:absolute;right:0;top:-19px;padding:2px 6px;border-radius:4px;background:#fff2ed;color:#8d392e;font:700 11px/1.2 "DM Sans",sans-serif;white-space:nowrap}
