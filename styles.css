@@ -68,6 +68,12 @@
 .letter-form-section h3{font-size:15px;color:#173b32;margin-bottom:14px}
 .page-setup-section{border:2px solid #c5a76b;background:#fffdf8}
 .letter-instruction{margin:0 0 14px;padding:11px 13px;border-left:4px solid #b39453;border-radius:6px;background:#f5f0e3;color:#39483e;font-size:13px;font-weight:600;line-height:1.55}
+.recipient-card{border:1px solid #cbd6ce;border-radius:10px;background:#fbfcfb;padding:13px;margin:10px 0}
+.recipient-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;color:#173b32;font-size:14px}
+.recipient-remove{padding:7px 10px;color:#7d3b32;border-color:#e4c8c3}
+.recipient-actions{display:grid;justify-items:start;gap:7px;margin-top:10px}
+.recipient-actions .btn:disabled{opacity:.55;cursor:not-allowed}
+.recipient-actions .help{color:#526259;font-weight:600}
 .letter-form .field-label{font-size:14px;color:#20372c;font-weight:800;margin-bottom:8px}
 .letter-form input:not([type="file"]),.letter-form select,.letter-form textarea{min-height:46px;border:1.5px solid #a9b8ad;border-radius:9px;background:#fff;color:#172a20;font-size:14px;padding:12px 13px;box-shadow:inset 0 1px 2px rgba(20,37,31,.035)}
 .letter-form textarea{min-height:145px;line-height:1.65}
