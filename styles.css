@@ -231,4 +231,5 @@ body:has(.letter-fullscreen){overflow:hidden}
 .direct-signature-assets .asset-upload{justify-content:space-between;flex-wrap:wrap}
 .direct-signature-assets .upload-btn{flex:none}
 .direct-signature-assets .stamp-transparency{margin-top:8px}
+.template-editor-workspace .signer-preview-grid{display:none!important}
 @media print{#letter-preview-text .letter-info-table,#letter-preview-text .letter-event-table{break-inside:avoid;page-break-inside:avoid}#letter-preview-text .letter-signature-space{height:20mm;min-height:20mm}}
