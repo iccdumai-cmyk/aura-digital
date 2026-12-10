@@ -1,6 +1,6 @@
 # AURA DIGITAL PRO V2 — Secure & Optimized Edition
 
-Status: penguatan bertahap di branch `development`. Perubahan lokal belum dipublikasikan ke GitHub atau Netlify.
+Status: baseline penguatan V2 dan audit V9-B sudah tersimpan pada branch `development`. Preview Netlify berhasil dimuat; pengujian fungsional, akses antar-akun, dan audit keamanan nyata masih harus diselesaikan sebelum rilis production.
 
 Aplikasi web statis berbahasa Indonesia untuk mulai mengelola administrasi dan data organisasi. Dibuat tanpa proses build agar dapat dipublikasikan sebagai situs statis di Netlify.
 
