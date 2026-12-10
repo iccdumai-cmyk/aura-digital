@@ -6,6 +6,9 @@
 
 **Status:** rancangan saja; bukan skrip SQL; belum disetujui untuk diterapkan.
 
+**Pembaruan gerbang backup (10 Desember 2026):** pemeriksaan hanya-baca dashboard `aura digital pro` pada branch `main` menunjukkan belum ada backup. Halaman Backups menyatakan paket Free tidak mencakup project backups; scheduled backups memerlukan upgrade ke Pro. Tidak ada upgrade, ekspor, atau perubahan database yang dilakukan. Karena backup dan uji pemulihan belum tersedia, migrasi database tetap tertahan. Jalur lanjutan yang aman: siapkan backup mandiri yang mencakup skema dan data, lalu pulihkan ke lingkungan uji terisolasi; atau pertimbangkan paket yang menyediakan backup terjadwal dan tetap lakukan uji pemulihan. Jangan lanjut ke SQL sampai satu jalur backup/restore terbukti dan disetujui.
+
+
 **Batas:** tidak menyentuh project `aura-pro`, tidak mengubah data, dan tidak menjalankan SQL.
 
 ## Tujuan
