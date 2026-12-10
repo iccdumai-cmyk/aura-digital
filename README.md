@@ -35,6 +35,8 @@ Modul desain grafis menyusun prompt untuk digunakan di ChatGPT, tidak membuat ga
 4. Atur **Authentication → URL Configuration** sesuai domain yang dipakai. Alamat development dan production Netlify tercantum di bagian Netlify.
 5. Aplikasi memakai Project URL dan publishable key. Jika perlu mengganti koneksi, gunakan pengaturan aplikasi. Jangan memasukkan `service_role` key atau secret key ke halaman web.
 6. Branch Development saat ini diarahkan ke project database berlabel **PRODUCTION**. Hindari pengujian yang menulis data sampai tersedia prosedur uji yang aman.
+7. Pemeriksaan dashboard pada 10 Desember 2026 menunjukkan belum ada backup; paket Free tidak menyediakan project backups. Migrasi database ditahan sampai backup lengkap dan uji pemulihannya tersedia pada lingkungan uji terisolasi.
+
 
 ## Google Drive pribadi
 
