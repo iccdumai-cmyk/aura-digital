@@ -1,4 +1,6 @@
-# AURA DIGITAL — MVP awal
+# AURA DIGITAL PRO V2 — Secure & Optimized Edition
+
+Status: penguatan bertahap di branch `development`. Perubahan lokal belum dipublikasikan ke GitHub atau Netlify.
 
 Aplikasi web statis berbahasa Indonesia untuk mulai mengelola administrasi dan data organisasi. Dibuat tanpa proses build agar dapat dipublikasikan sebagai situs statis di Netlify.
 
@@ -23,36 +25,28 @@ Aplikasi web statis berbahasa Indonesia untuk mulai mengelola administrasi dan d
 - Dashboard responsif untuk desktop dan ponsel.
 - RLS dasar untuk profil, dokumen, anggota, dan ruang organisasi.
 
-Modul desain grafis menyusun prompt untuk digunakan di ChatGPT, tidak membuat gambar langsung. PDF massal, sertifikat, dan ID Card dibuat melalui dialog cetak browser dan tidak disimpan di database. Untuk menambahkan tabel silsilah, wedding/RSVP, QR, dan Super Admin, jalankan ulang schema terbaru. Google Drive memerlukan konfigurasi OAuth dari pemilik project Google Cloud.
+Modul desain grafis menyusun prompt untuk digunakan di ChatGPT, tidak membuat gambar langsung. PDF massal, sertifikat, dan ID Card dibuat melalui dialog cetak browser dan tidak disimpan di database. Modul silsilah, wedding/RSVP, QR, dan Super Admin bergantung pada tabel serta policy Supabase yang sudah ada. Perubahan skema harus dibuat sebagai migrasi yang ditinjau dan dicadangkan; jangan menjalankan ulang skema penuh pada database produksi. Google Drive memerlukan konfigurasi OAuth dari pemilik project Google Cloud.
 
 ## Menyiapkan Supabase
 
-1. Buka **Supabase Dashboard → SQL Editor** pada project AURA DIGITAL.
-2. Salin dan jalankan seluruh isi [`schema.sql`](./schema.sql).
+1. Pastikan project yang dipilih bernama **aura digital pro** dan periksa branch sebelum mengubah pengaturan.
+2. Jangan jalankan ulang seluruh [`schema.sql`](./schema.sql) pada project produksi. Perubahan database harus diaudit, dicadangkan, disetujui, lalu dijalankan sebagai migrasi terpisah.
 3. Pastikan **Authentication → Providers → Email** aktif.
-4. Atur **Authentication → URL Configuration → Site URL** ke alamat Netlify. Tambahkan alamat pratinjau Netlify ke Redirect URLs bila digunakan.
-5. Aplikasi sudah memakai Project URL dan publishable key yang telah tersedia. Jika perlu mengganti kunci, buka ikon pengaturan koneksi setelah aplikasi dimuat.
-6. Jangan memasukkan `service_role` key ke halaman web. Aplikasi browser hanya memakai publishable key dan mengandalkan RLS.
+4. Atur **Authentication → URL Configuration** sesuai domain yang dipakai. Alamat development dan production Netlify tercantum di bagian Netlify.
+5. Aplikasi memakai Project URL dan publishable key. Jika perlu mengganti koneksi, gunakan pengaturan aplikasi. Jangan memasukkan `service_role` key atau secret key ke halaman web.
+6. Branch Development saat ini diarahkan ke project database berlabel **PRODUCTION**. Hindari pengujian yang menulis data sampai tersedia prosedur uji yang aman.
 
 ## Google Drive pribadi
 
 1. Di Google Cloud Console, aktifkan **Google Drive API** dan buat **OAuth Client ID** untuk aplikasi web.
-2. Tambahkan origin `https://kaleidoscopic-dodol-a65738.netlify.app` sebagai Authorized JavaScript origin pada OAuth client.
+2. Tambahkan `https://development--sparkly-souffle-4b51bf.netlify.app` dan `https://sparkly-souffle-4b51bf.netlify.app` sebagai Authorized JavaScript origins pada OAuth client.
 3. Masuk AURA DIGITAL → ikon pengaturan, masukkan OAuth Client ID, tekan **Simpan Client ID**, lalu **Hubungkan Google Drive**.
 4. Buka dokumen yang ingin disimpan dan pilih **Simpan TXT ke Drive**. Aplikasi hanya meminta scope `drive.file`; token akses berada di memori sesi browser.
 5. Jika domain resmi `aura.hifai.pro` mulai dipakai, tambahkan domain tersebut sebagai origin OAuth juga.
 
 ## Mengaktifkan Super Admin
 
-Setelah akun admin mendaftar dan masuk setidaknya sekali, buka SQL Editor dan jalankan perintah berikut dengan mengganti email:
-
-```sql
-insert into public.platform_admins(user_id)
-select id from auth.users where email = 'EMAIL_ADMIN_ANDA'
-on conflict (user_id) do nothing;
-```
-
-Panel admin memeriksa peran di database; akun tidak dapat memberikan hak admin kepada dirinya sendiri dari browser.
+Identitas Super Admin belum ditetapkan. Jangan menjalankan SQL untuk memberi hak administrator sebelum identitasnya dikonfirmasi, hasil audit database ditinjau, dan perubahan disetujui. Panel admin memeriksa peran di database; akun tidak dapat memberikan hak admin kepada dirinya sendiri dari browser.
 
 ## Menjalankan secara lokal
 
@@ -66,15 +60,16 @@ Buka `http://localhost:4173`. Koneksi Supabase memerlukan akses internet di brow
 
 ## Netlify
 
-Publikasikan folder ini sebagai situs statis atau hubungkan folder/repository ke Netlify. Tidak ada build command; publish directory adalah folder proyek ini. File `netlify.toml` mengarahkan URL aplikasi ke `index.html`.
+- Development: `https://development--sparkly-souffle-4b51bf.netlify.app/`
+- Production: `https://sparkly-souffle-4b51bf.netlify.app/`
 
-## Keamanan dan batas MVP
+Repository terhubung ke Netlify: perubahan pada branch `development` menghasilkan deployment pratinjau yang sudah diuji tanpa mengurangi kredit; perubahan production berasal dari branch `main`. Tidak ada build command; publish directory adalah folder proyek ini. File `netlify.toml` mengatur fallback aplikasi dan security headers dasar. Simpan kredit production untuk satu deployment setelah V2 final.
+
+## Keamanan dan status rilis
 
 
-## Development Test — 10 Desember 2026
-Pengujian deployment otomatis GitHub dan Netlify.
-- Data hanya dapat diakses setelah login; RLS menjadi pagar utama di database.
-- Setiap dokumen dan anggota memiliki pemilik `user_id`. Akses organisasi memakai keanggotaan database.
-- Kunci publishable bukan kunci rahasia, tetapi tetap jangan menaruh `service_role` atau kredensial OAuth di kode browser.
-- Sebelum penggunaan komersial, lengkapi kebijakan privasi, penghapusan akun/data, verifikasi email, prosedur pemulihan akun, audit RLS, dan uji registrasi/login serta akses antar-akun.
-- Integrasi Drive harus memakai alur OAuth dengan token yang dijaga; fitur itu belum aktif pada MVP ini.
+- Source sudah ditinjau secara statis. Peninjauan ini bukan bukti bahwa sistem sudah aman; alur fungsional dan akses antar-akun belum diuji.
+- Kunci publishable boleh berada di browser; jangan menaruh `service_role`, secret key, password, atau token OAuth di source code.
+- Sebelum penggunaan komersial, selesaikan validasi RLS, aturan peran organisasi, penghapusan akun/data, verifikasi email, prosedur pemulihan akun, backup/recovery, dan uji fitur.
+- Branch `development` memakai project Supabase berlabel **PRODUCTION**. Jangan jalankan uji yang mengubah data pada preview tanpa prosedur data uji yang aman.
+- Perubahan pada branch `development` menggunakan deployment pratinjau Netlify. Perubahan production hanya melalui `main` setelah peninjauan dan persetujuan.
