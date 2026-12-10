@@ -70,6 +70,9 @@ Publikasikan folder ini sebagai situs statis atau hubungkan folder/repository ke
 
 ## Keamanan dan batas MVP
 
+
+## Development Test — 10 Desember 2026
+Pengujian deployment otomatis GitHub dan Netlify.
 - Data hanya dapat diakses setelah login; RLS menjadi pagar utama di database.
 - Setiap dokumen dan anggota memiliki pemilik `user_id`. Akses organisasi memakai keanggotaan database.
 - Kunci publishable bukan kunci rahasia, tetapi tetap jangan menaruh `service_role` atau kredensial OAuth di kode browser.
